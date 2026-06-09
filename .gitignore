@@ -1,0 +1,71 @@
+# ==============================================================================
+# BioTwin Project .gitignore
+# ==============================================================================
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pytest_cache/
+.ipynb_checkpoints/
+
+# Python virtual environments (local setups)
+venv/
+.venv/
+env/
+ENV/
+dist/
+build/
+*.egg-info/
+
+# SQLite databases (contain local patient history and clinical assessment logs)
+*.db
+*.sqlite3
+patient_history.db
+audits.db
+
+# Medical Datasets (Large & subject to strict licensing agreements)
+# WARNING: Uploading MIMIC datasets directly violates PhysioNet Data Use Agreements (DUA).
+Datsets/
+nhanes_2017_2018_multi_organ_clean.csv
+demo_patient_report.txt
+
+# Trained Machine Learning Models & Scalers (Large binary files slow down Git clone/push)
+*.joblib
+*.pkl
+*.h5
+*.onnx
+systemic_health_model.joblib
+systemic_scaler.joblib
+feature_names.joblib
+
+# Generated Outputs, PDF Audits, Logs & Visuals
+audit_reports/
+baseline_outputs/
+classifier_outputs/
+lstm_outputs/
+mimic_outputs/
+correct_graphs/
+results_images/
+*.pdf
+*.log
+
+# Large 3D Models & Assets (Host on a CDN or cloud storage instead of direct Git commits)
+# Note: splanchnology.glb is ~50MB and 34BB02O8IIR5N8V8TM7ZJ1T38.obj is ~17MB.
+splanchnology.glb
+34BB02O8IIR5N8V8TM7ZJ1T38.obj
+realistic_human_heart.glb
+kidney.glb
+liver.glb
+human_twin.glb
+
+# System & IDE files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# User text files & local notes
+*.txt
+project_complete_details.txt
+

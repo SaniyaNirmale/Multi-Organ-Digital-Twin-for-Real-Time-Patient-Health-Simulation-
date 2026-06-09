@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Heart Digital Twin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+      }
+    }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+    <style>
+        .organ-container {
+            display: grid;
+            grid-template-columns: 1fr 550px; /* Maximize text space */
+            gap: 2.5rem;
+            align-items: start;
+        }
+        #three-canvas-container {
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            border-radius: 32px;
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 140px);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        #organ-canvas { width: 100%; height: 100%; }
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .info-card {
+            background: white;
+            padding: 2.2rem; /* Massive padding */
+            border-radius: 28px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 1.1rem; /* Large status */
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .s-stable { background: #ecfdf5; color: #059669; }
+        .s-improving { background: #fefce8; color: #ca8a04; }
+        .s-moderate { background: #fff7ed; color: #ea580c; }
+        .s-high { background: #fef2f2; color: #dc2626; }
+        
+        .sim-log {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 16px;
+            font-size: 1.15rem; /* Large log text */
+            min-height: 120px;
+            border-left: 6px solid #3b82f6;
+            line-height: 1.6;
+        }
+        .sim-step { margin-bottom: 10px; color: #334155; }
+        .sim-step.success { color: #10b981; font-weight: 800; }
+        .sim-step.error { color: #ef4444; }
+
+        .param-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+        .param-item {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 20px;
+        }
+        .param-label { font-size: 1rem; color: #475569; text-transform: uppercase; font-weight: 800; margin-bottom: 6px; letter-spacing: 0.02em; }
+        .param-value { font-size: 2rem; font-weight: 900; color: #020617; }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50px;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .nav-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+
+        .day-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.2rem;
+        }
+        .day-btn:hover { background: #3b82f6; border-color: #3b82f6; }
+        
+        .comparison-badge {
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            margin-left: 10px;
+            font-weight: 800;
+        }
+        .comp-better { background: #dcfce7; color: #16a34a; }
+        .comp-worse { background: #fee2e2; color: #dc2626; }
+
+        /* Explanation Text Focus */
+        #xai-explanation {
+            font-size: 1.25rem !important; /* Extra Large XAI */
+            line-height: 1.8;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        #xai-explanation p {
+            margin-bottom: 15px;
+        }
+        #xai-explanation strong {
+            font-size: 1.4rem;
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body class="dashboard-body" data-organ="heart">
+<aside class="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">B</div>
+        <div class="logo-text"><h1 style="font-size:1.25rem;font-weight:700;color:#0f172a">BioTwin</h1></div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="dashboard.html"    class="nav-item"><ion-icon name="grid-outline"></ion-icon> Dashboard</a>
+        <a href="patients.html"     class="nav-item"><ion-icon name="people-outline"></ion-icon> Patients</a>
+        <a href="upload_report.html" class="nav-item"><ion-icon name="cloud-upload-outline"></ion-icon> Upload Report</a>
+        <a href="twin_view.html"    class="nav-item"><ion-icon name="man-outline"></ion-icon> 3D Twin View</a>
+        
+        <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+        <a href="organ_heart.html"  class="nav-item active"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+        <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+        <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+        <a href="predictions.html"  class="nav-item"><ion-icon name="pulse-outline"></ion-icon> Predictions</a>
+        <a href="simulations.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Simulations</a>
+        <a href="benchmarking.html" class="nav-item"><ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark</a>
+        <a href="audit_trail.html"  class="nav-item"><ion-icon name="time-outline"></ion-icon> Audit Trail</a>
+        <a href="settings.html"     class="nav-item"><ion-icon name="settings-outline"></ion-icon> Settings</a>
+        <a href="login.html"        class="nav-item" style="margin-top:auto"><ion-icon name="log-out-outline"></ion-icon> Logout</a>
+    </nav>
+</aside>
+
+<main class="main-content">
+    <header class="content-header" style="margin-bottom:1.5rem">
+        <div class="header-title">
+            <h2 id="patient-name-header">Heart Digital Twin</h2>
+            <p>High-fidelity cardiovascular simulation and therapeutic projection.</p>
+        </div>
+        <div style="display:flex;gap:10px">
+            <a href="twin_view.html" class="nav-btn"><ion-icon name="arrow-back-outline"></ion-icon> Full Body</a>
+        </div>
+    </header>
+
+    <div class="organ-container">
+        <div id="three-canvas-container" style="display: flex; flex-direction: column;">
+            <canvas id="organ-canvas" style="flex: 1;"></canvas>
+            
+            <div style="position: absolute; top: 20px; left: 20px; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+                <h3 style="margin: 0; font-size: 1.2rem;">Myocardium Analysis</h3>
+                <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 0.8rem;">Patient-specific 3D reconstruction.</p>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h4 style="margin: 0;">Organ Health</h4>
+                    <span id="current-status" class="status-badge s-stable">Stable</span>
+                </div>
+                <div style="font-size: 2.5rem; font-weight: 800; color: #0f172a;" id="current-val">--%</div>
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: 5px;">Overall Homeostasis Index</p>
+                
+                <div class="param-grid">
+                    <div class="param-item">
+                        <div class="param-label">Troponin <span style="font-size:0.6rem; opacity:0.6;">(Normal: < 0.04)</span></div>
+                        <div class="param-value" id="val-troponin">--</div>
+                        <div style="font-size: 0.65rem; color: #64748b; margin-top: 4px;">Initial: <span id="init-troponin">--</span></div>
+                    </div>
+                    <div class="param-item">
+                        <div class="param-label">Cardiac Damage Index <span style="font-size:0.6rem; opacity:0.6;">(Target: > 0.8)</span></div>
+                        <div class="param-value" id="val-cdi">--</div>
+                        <div style="font-size: 0.65rem; color: #64748b; margin-top: 4px;">Initial: <span id="init-cdi">--</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Day Selection (Relocated) -->
+            <div id="timeline-container" class="info-card" style="display:none; background: #f8fafc; border: 2px solid #e2e8f0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <div>
+                        <span style="font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.1em; display: block; font-weight: 800;">Simulation Timeline</span>
+                        <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                            <span id="timeline-label" style="font-size: 1rem; font-weight: 700; color: #0f172a;">Day 0</span>
+                            <input type="number" id="manual-day-input" min="0" max="30" value="0" 
+                                style="width: 60px; background: white; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 8px; padding: 4px 8px; font-size: 0.9rem; font-weight: 700;"
+                                onchange="updateTimeline(this.value)">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 5px;">
+                        <button onclick="changeDay(-1)" class="day-btn" style="background: #e2e8f0; color: #475569; border: none;"><ion-icon name="remove-outline"></ion-icon></button>
+                        <button onclick="changeDay(1)" class="day-btn" style="background: #e2e8f0; color: #475569; border: none;"><ion-icon name="add-outline"></ion-icon></button>
+                    </div>
+                </div>
+                
+                <input type="range" id="timeline-slider" min="0" max="30" value="0" 
+                    style="width: 100%; height: 6px; border-radius: 3px; accent-color: #3b82f6; cursor: pointer; margin: 10px 0;" 
+                    oninput="updateTimeline(this.value)">
+                
+                <div style="display: flex; justify-content: space-between; color: #94a3b8; font-size: 0.6rem; font-weight: 700;">
+                    <span>ADM</span>
+                    <span>DAY 10</span>
+                    <span>DAY 20</span>
+                    <span>DAY 30</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h4 style="margin-bottom: 1rem;">Therapeutic Simulation</h4>
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; font-size: 0.75rem; font-weight: 700; color: #64748b; margin-bottom: 8px;">Select Medication</label>
+                    <select id="drug-select" style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; font-family: inherit;">
+                        <option value="none">Choose Drug...</option>
+                        <option value="atorvastatin">Atorvastatin (Best for High Cholesterol)</option>
+                        <option value="ramipril">Ramipril (Best for Hypertension/HF)</option>
+                        <option value="lisinopril">Lisinopril (Best for Blood Pressure)</option>
+                        <option value="metformin">Metformin (Diabetes related Stress)</option>
+                    </select>
+                </div>
+                <button onclick="simulateDrug()" class="btn-new" style="width: 100%; justify-content: center; background: #6366f1;">Administer & Project</button>
+                
+                <div class="sim-log" id="sim-log">
+                    <p class="sim-step">Awaiting therapeutic input...</p>
+                </div>
+
+                <!-- Patient-Friendly XAI Section -->
+                <div id="xai-explanation-container" style="margin-top: 15px; border-top: 1px dashed #cbd5e1; padding-top: 15px;">
+                    <div id="xai-explanation">
+                        <p style="font-size: 0.8rem; color: #94a3b8; font-style: italic;">Select a drug and click 'Project' to see your AI-guided recovery explanation here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card" style="background: #eff6ff; border-color: #bfdbfe;">
+                <h4 style="margin-bottom: 0.5rem; color: #1e40af;">Explainable AI (XAI)</h4>
+                <div id="xai-explanation" style="font-size: 0.8rem; color: #1e40af; line-height: 1.6;">
+                    Run a simulation to see the physiological breakdown of recovery trajectories.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="api.js"></script>
+    <script type="module" src="single_organ.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | New Patient Intake</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon>
+                Dashboard
+            </a>
+            <a href="dashboard.html" class="nav-item active">
+                <ion-icon name="people-outline"></ion-icon>
+                Patients
+            </a>
+            <a href="upload_report.html" class="nav-item">
+                <ion-icon name="cloud-upload-outline"></ion-icon>
+                Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon>
+                3D Twin View
+            </a>
+            <a href="predictions.html" class="nav-item">
+                <ion-icon name="pulse-outline"></ion-icon>
+                Predictions
+            </a>
+            <a href="simulations.html" class="nav-item">
+                <ion-icon name="flask-outline"></ion-icon>
+                Simulations
+            </a>
+
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon>
+                Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item">
+                <ion-icon name="time-outline"></ion-icon>
+                Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item">
+                <ion-icon name="settings-outline"></ion-icon>
+                Settings
+            </a>
+            <a href="login.html" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon>
+                Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="header-title">
+                <h2>New Patient Intake</h2>
+                <p>Register a new clinical case into the BioTwin network</p>
+            </div>
+            <a href="dashboard.html" class="btn-new" style="background: #e2e8f0; color: #475569;">
+                Cancel
+            </a>
+        </header>
+
+        <div class="data-card" style="padding: 3rem; max-width: 800px;">
+            <form id="new-patient-form">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label for="name">Patient Full Name</label>
+                        <input type="text" id="name" placeholder="e.g. John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id">Hospital ID / MRN</label>
+                        <input type="text" id="id" placeholder="e.g. MRN-4592" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" placeholder="Years" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 10px; outline: none;">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="height">Height (cm)</label>
+                        <input type="number" id="height" placeholder="e.g. 175">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+                    <div class="form-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" id="weight" placeholder="e.g. 70">
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Initial Clinical Status</label>
+                        <select id="status" style="width: 100%; padding: 0.8rem; border: 1px solid #cbd5e1; border-radius: 10px; outline: none;">
+                            <option value="Stable">Stable</option>
+                            <option value="Monitoring">Monitoring</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" style="margin-top: 0;">Register Patient</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('new-patient-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newPatient = {
+                name: document.getElementById('name').value,
+                id: document.getElementById('id').value,
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                height: document.getElementById('height').value,
+                weight: document.getElementById('weight').value,
+                status: document.getElementById('status').value,
+                lastUpdated: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+            };
+
+            // Save to localStorage
+            const patients = JSON.parse(localStorage.getItem('biotwin_patients') || '[]');
+            patients.push(newPatient);
+            localStorage.setItem('biotwin_patients', JSON.stringify(patients));
+
+            // Redirect to dashboard
+            window.location.href = 'dashboard.html';
+        });
+    </script>
+</body>
+</html>

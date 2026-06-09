@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Create New Patient</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon> Dashboard
+            </a>
+            <a href="patients.html" class="nav-item">
+                <ion-icon name="people-outline"></ion-icon> Patients
+            </a>
+            <a href="upload_report.html" class="nav-item active">
+                <ion-icon name="cloud-upload-outline"></ion-icon> Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon> 3D Twin View
+            </a>
+            
+            <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+            <a href="organ_heart.html"  class="nav-item"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+            <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+            <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+            <a href="predictions.html" class="nav-item">
+                <ion-icon name="pulse-outline"></ion-icon> Predictions
+            </a>
+            <a href="simulations.html" class="nav-item">
+                <ion-icon name="flask-outline"></ion-icon> Simulations
+            </a>
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item">
+                <ion-icon name="time-outline"></ion-icon> Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item">
+                <ion-icon name="settings-outline"></ion-icon> Settings
+            </a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header" style="margin-bottom: 3rem;">
+            <div class="header-title">
+                <h2>Create New Patient</h2>
+            </div>
+        </header>
+
+        <!-- Stepper -->
+        <div class="stepper">
+            <div class="step active">
+                <div class="step-circle"><ion-icon name="checkmark-outline"></ion-icon></div>
+                <div class="step-label">Upload Report</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">2</div>
+                <div class="step-label">Review Data</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">3</div>
+                <div class="step-label">Confirm Details</div>
+            </div>
+            <div class="step">
+                <div class="step-circle">4</div>
+                <div class="step-label">Create Twin</div>
+            </div>
+        </div>
+
+        <div class="upload-area">
+            <div class="drop-zone" id="drop-zone">
+                <input type="file" id="file-input" hidden accept=".pdf,.jpg,.png,.jpeg">
+                <ion-icon name="cloud-upload-outline"></ion-icon>
+                <h4>Drag & drop your file here</h4>
+                <p>or <span style="color: var(--primary); font-weight: 600;">click to browse</span></p>
+                <p style="margin-top: 1rem; font-size: 0.8rem;">Supports PDF, JPG, PNG</p>
+                
+                <div id="file-info" style="display: none; margin-top: 1.5rem; padding: 1rem; background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; width: 100%; max-width: 300px;">
+                    <div style="display: flex; align-items: center; gap: 10px; text-align: left;">
+                        <ion-icon name="document-outline" style="font-size: 1.5rem;"></ion-icon>
+                        <div style="overflow: hidden;">
+                            <div id="filename" style="font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">report.pdf</div>
+                            <div id="filesize" style="font-size: 0.75rem; color: #94a3b8;">1.2 MB</div>
+                        </div>
+                    </div>
+                    <button id="btn-extract" class="btn-login" style="margin-top: 1rem; font-size: 0.9rem; padding: 0.6rem;">Extract Clinical Data</button>
+                </div>
+            </div>
+
+            <div class="tips-card">
+                <h5>Tips</h5>
+                <ul>
+                    <li>Upload clear lab reports for best results.</li>
+                    <li>Ensure all pages are visible and text is legible.</li>
+                    <li>BioTwin supports standardized clinical biomarkers.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="margin-top: 3rem; display: flex; align-items: center; gap: 8px; color: #94a3b8; font-size: 0.9rem;">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            Your data is secure and encrypted
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileInfo = document.getElementById('file-info');
+        const filenameLabel = document.getElementById('filename');
+        const filesizeLabel = document.getElementById('filesize');
+        const btnExtract = document.getElementById('btn-extract');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFile);
+
+        function handleFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            filenameLabel.innerText = file.name;
+            filesizeLabel.innerText = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+            fileInfo.style.display = 'block';
+        }
+
+        btnExtract.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            btnExtract.innerText = "Extracting...";
+            btnExtract.disabled = true;
+
+            try {
+                const data = await BioTwinAPI.extractBiomarkers(file);
+
+                if (data.success && data.extracted) {
+                    // Map extracted fields → normalized biomarker object
+                    const ext = data.extracted;
+                    const biomarkers = {
+                        patient_name: ext.patient_name         || null,
+                        patient_id:   ext.patient_id           || null,
+                        creatinine:   parseFloat(ext.creatinine) || null,
+                        alt:          parseFloat(ext.alt)        || null,
+                        ast:          parseFloat(ext.ast)        || null,
+                        troponin:     parseFloat(ext.troponin)   || null,
+                        age:          parseInt(ext.age)          || null,
+                        sex:          ext.sex                    || null,
+                        hba1c:        parseFloat(ext.hba1c)      || null,
+                        glucose:      parseFloat(ext.glucose)    || null,
+                        crp:          parseFloat(ext.crp)        || null,
+                        bilirubin:    parseFloat(ext.bilirubin)  || null,
+                        weight:       parseFloat(ext.weight)     || null,
+                        height:       parseFloat(ext.height)     || null,
+                        cholesterol:  parseFloat(ext.cholesterol)|| null,
+                        // Store metadata for display
+                        _source:     'report',
+                        _filename:   data.filename,
+                        _fields_found: data.fields_found,
+                        _fields_missing: data.fields_missing
+                    };
+                    // Remove null fields so defaults kick in on predict
+                    Object.keys(biomarkers).forEach(k => {
+                        if (biomarkers[k] === null && !k.startsWith('_')) delete biomarkers[k];
+                    });
+
+                    BioTwinStorage.saveBiomarkers(biomarkers);
+                    window.location.href = 'analyzing.html';
+                } else {
+                    alert(`Extraction completed but no biomarkers found.\n\nMissing: ${(data.fields_missing || []).join(', ') || 'unknown'}\n\nTry a clearer lab report with labeled values.`);
+                }
+            } catch (err) {
+                console.error(err);
+                if (err.message.includes('500')) {
+                    alert("Backend error during extraction. Make sure server.py is running on port 8000.");
+                } else {
+                    alert("Could not connect to BioTwin server. Please ensure it is running.");
+                }
+            } finally {
+                btnExtract.innerText = "Extract Clinical Data";
+                btnExtract.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

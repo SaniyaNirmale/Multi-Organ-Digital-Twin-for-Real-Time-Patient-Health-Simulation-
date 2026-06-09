@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | 3D Systemic Comparison</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Three.js via importmap (no npm needed) -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+      }
+    }
+    </script>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+    
+    <script src="api.js"></script>
+
+    <style>
+        .comparison-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            height: calc(100vh - 450px);
+            margin-top: 1rem;
+        }
+
+        .biomarker-comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .data-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .data-box h4 {
+            margin: 0 0 1.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .value-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .value-row:last-child { border-bottom: none; }
+
+        .param-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .param-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .threshold-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+
+        .trend-up { color: #ef4444; }
+        .trend-down { color: #10b981; }
+        .trend-stable { color: #6366f1; }
+
+        .simulation-half {
+            background: #0f172a;
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .sim-header {
+            padding: 1.5rem 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 10;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sim-canvas-container {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #020617 100%);
+        }
+
+        .sim-footer {
+            padding: 1.5rem 2rem;
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 10;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .pill-danger { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .pill-success { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+
+        .control-dock {
+            background: white;
+            padding: 1.5rem 3rem;
+            border-radius: 32px;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .timeline-track {
+            flex: 1;
+            height: 12px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .timeline-input {
+            width: 100%;
+            -webkit-appearance: none;
+            background: transparent;
+            z-index: 5;
+        }
+
+        .timeline-input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 0 8px rgba(79, 110, 247, 0.1);
+        }
+
+        .day-label {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 100px;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            text-align: center;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon> Dashboard
+            </a>
+            <a href="patients.html" class="nav-item">
+                <ion-icon name="people-outline"></ion-icon> Patients
+            </a>
+            <a href="upload_report.html" class="nav-item">
+                <ion-icon name="cloud-upload-outline"></ion-icon> Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon> 3D Twin View
+            </a>
+            
+            <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+            <a href="organ_heart.html"  class="nav-item"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+            <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+            <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+            <a href="predictions.html" class="nav-item">
+                <ion-icon name="pulse-outline"></ion-icon> Predictions
+            </a>
+            <a href="simulations.html" class="nav-item active">
+                <ion-icon name="flask-outline"></ion-icon> Simulations
+            </a>
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item">
+                <ion-icon name="time-outline"></ion-icon> Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item">
+                <ion-icon name="settings-outline"></ion-icon> Settings
+            </a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header" style="margin-bottom: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button onclick="location.href='simulations.html'" style="background:none; border:none; font-size: 1.5rem; cursor:pointer; color: #64748b;">
+                    <ion-icon name="arrow-back-outline"></ion-icon>
+                </button>
+                <div class="header-title">
+                    <h2>3D Digital Twin Comparison</h2>
+                    <p>Split-screen analysis: Baseline Pathology vs. Therapeutic Recovery.</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="comparison-wrapper">
+            <!-- Left: Today's Patient State -->
+            <div class="simulation-half">
+                <div class="sim-header">
+                    <div>
+                        <h4 style="color: white; margin: 0;">Baseline Pathology</h4>
+                        <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Current physiological state recorded at intake.</p>
+                    </div>
+                    <span class="status-pill pill-danger">STRESSED STATE</span>
+                </div>
+                <div class="sim-canvas-container" id="canvas-baseline">
+                    <div class="canvas-overlay">
+                        <ion-icon name="body-outline" style="font-size: 5rem; color: #ef4444;"></ion-icon>
+                        <p style="color: #ef4444; font-weight: 600; margin-top: 10px;">Awaiting .glb model...</p>
+                    </div>
+                </div>
+                <div class="sim-footer">
+                    <p style="font-size: 0.85rem; color: #94a3b8; line-height: 1.6; margin: 0;">
+                        Detected systemic stress in Renal axis and Myocardial texture variations. Homeostasis Index: 0.32
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Simulated Recovery State -->
+            <div class="simulation-half" style="border-color: rgba(16, 185, 129, 0.2);">
+                <div class="sim-header">
+                    <div>
+                        <h4 style="color: white; margin: 0;">Therapeutic Simulation</h4>
+                        <p style="font-size: 0.75rem; color: #94a3b8; margin-top: 4px;">Projected outcome under selected drug regimen.</p>
+                    </div>
+                    <span class="status-pill pill-success" id="recovery-pill">RECOVERY: DAY 1</span>
+                </div>
+                <div class="sim-canvas-container" id="canvas-recovery">
+                    <div class="canvas-overlay">
+                        <ion-icon name="body-outline" style="font-size: 5rem; color: #10b981;"></ion-icon>
+                        <p style="color: #10b981; font-weight: 600; margin-top: 10px;">Awaiting .glb model...</p>
+                    </div>
+                </div>
+                <div class="sim-footer">
+                    <p id="recovery-narrative" style="font-size: 0.85rem; color: #94a3b8; line-height: 1.6; margin: 0;">
+                        Commencing drug metabolism simulation. Monitoring hepatocyte repair and renal filtration recovery.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline Dock -->
+        <div class="control-dock">
+            <div class="day-label" id="day-text">Day 1</div>
+            <div class="timeline-track">
+                <input type="range" min="1" max="30" value="1" class="timeline-input" id="sim-slider">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-new" id="play-sim"><ion-icon name="play-outline"></ion-icon></button>
+                <button class="btn-new" style="background: #f1f5f9; color: #64748b;" onclick="location.reload()"><ion-icon name="refresh-outline"></ion-icon></button>
+            </div>
+        </div>
+
+        <!-- Bio-Metric Verification Section -->
+        <div class="biomarker-comparison-grid">
+            <!-- Baseline Card -->
+            <div class="data-box" style="border-left: 6px solid #ef4444;">
+                <h4 style="color: #ef4444;">
+                    <ion-icon name="warning-outline"></ion-icon> Baseline Clinical Profile
+                </h4>
+                <div class="value-row">
+                    <div>
+                        <div class="param-name">Serum Creatinine</div>
+                        <div class="threshold-label">Normal: 0.7 - 1.3 mg/dL</div>
+                    </div>
+                    <div class="param-value" id="val-cr-base">--</div>
+                </div>
+                <div class="value-row">
+                    <div>
+                        <div class="param-name">ALT (Liver Enzyme)</div>
+                        <div class="threshold-label">Normal: 7 - 56 U/L</div>
+                    </div>
+                    <div class="param-value" id="val-alt-base">--</div>
+                </div>
+                <div class="value-row">
+                    <div>
+                        <div class="param-name">Cardiac Troponin I</div>
+                        <div class="threshold-label">Normal: < 0.04 ng/mL</div>
+                    </div>
+                    <div class="param-value" id="val-tr-base">--</div>
+                </div>
+            </div>
+
+            <!-- Recovery Card -->
+            <div class="data-box" style="border-left: 6px solid #10b981;">
+                <h4 style="color: #10b981;">
+                    <ion-icon name="checkmark-circle-outline"></ion-icon> Simulated Recovery Path
+                </h4>
+                <div class="value-row">
+                    <div>
+                        <div class="param-name">Serum Creatinine</div>
+                        <div class="threshold-label">Projected Clearance</div>
+                    </div>
+                    <div class="param-value trend-down" id="val-cr-sim">--</div>
+                </div>
+                <div class="value-row">
+                    <div>
+                        <div class="param-name">ALT (Liver Enzyme)</div>
+                        <div class="threshold-label">Projected Stabilization</div>
+                    </div>
+                    <div class="param-value trend-down" id="val-alt-sim">--</div>
+                </div>
+                <div class="value-row">
+                    <div>
+                        <div class="param-name">Cardiac Troponin I</div>
+                        <div class="threshold-label">Projected Baseline Return</div>
+                    </div>
+                    <div class="param-value trend-down" id="val-tr-sim">--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Explainable AI (XAI) Physiological Breakdown -->
+        <div class="data-box" style="margin-top: 2rem; border-top: 6px solid #6366f1;">
+            <h4 style="color: #6366f1;">
+                <ion-icon name="analytics-outline"></ion-icon> Explainable AI: Physiological Recovery Mechanism
+            </h4>
+            <div id="xai-explanation" style="font-size: 0.95rem; color: #475569; line-height: 1.8; padding: 0.5rem;">
+                <!-- Dynamic XAI Content -->
+                <p>Move the timeline slider to begin the mechanistic analysis of the therapeutic intervention.</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2rem; border-top: 1px solid #f1f5f9; padding-top: 2rem;">
+                <div>
+                    <div style="font-weight: 700; color: #0f172a; margin-bottom: 5px;">Renal Clearance</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">Normal: 90-120 mL/min</div>
+                    <div id="xai-renal-status" style="margin-top: 10px; font-weight: 600; color: #f59e0b;">Filtering Stressed</div>
+                </div>
+                <div>
+                    <div style="font-weight: 700; color: #0f172a; margin-bottom: 5px;">Hepatic Stability</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">ALT Normal: < 56 U/L</div>
+                    <div id="xai-liver-status" style="margin-top: 10px; font-weight: 600; color: #f59e0b;">Enzymatic Leakage</div>
+                </div>
+                <div>
+                    <div style="font-weight: 700; color: #0f172a; margin-bottom: 5px;">Myocardial Load</div>
+                    <div style="font-size: 0.75rem; color: #64748b;">Troponin Normal: < 0.04</div>
+                    <div id="xai-heart-status" style="margin-top: 10px; font-weight: 600; color: #10b981;">Stable Baseline</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+        import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+        const ANATOMY_CONFIG = {
+            'Bone':          { color: 0xeae2d1, opacity: 1.0,  metal: 0.1, rough: 0.7 },
+            'Cartilage':     { color: 0xc4e0e5, opacity: 0.7,  metal: 0.0, rough: 0.4 },
+            'Cartilage.001': { color: 0xc4e0e5, opacity: 0.7,  metal: 0.0, rough: 0.4 },
+            'Lung.001':      { color: 0xff9a9a, opacity: 1.0,  metal: 0.0, rough: 0.9 },
+            'Bronchi.001':   { color: 0xe2e8f0, opacity: 1.0,  metal: 0.0, rough: 0.5 },
+            'Organ.001':     { color: 0x8b2b22, opacity: 1.0,  metal: 0.1, rough: 0.5 },
+            'Intestine.001': { color: 0xef9a85, opacity: 1.0,  metal: 0.0, rough: 0.6 },
+            'Mucosa.001':    { color: 0xffd1ba, opacity: 0.5,  metal: 0.0, rough: 0.2 },
+            'Peritoneum.001':{ color: 0xffffff, opacity: 0.1,  metal: 0.2, rough: 0.1 },
+            'Ductus.001':    { color: 0x3fb16b, opacity: 1.0,  metal: 0.0, rough: 0.5 },
+            'Gland.001':     { color: 0xeae047, opacity: 1.0,  metal: 0.0, rough: 0.5 },
+            'Muscles.001':   { color: 0xa51d2d, opacity: 1.0,  metal: 0.0, rough: 0.8 },
+            'Ligament.001':  { color: 0xf1f5f9, opacity: 0.8,  metal: 0.0, rough: 0.3 },
+        };
+
+        class ComparisonEngine {
+            constructor(containerId, isBaseline) {
+                this.container = document.getElementById(containerId);
+                this.isBaseline = isBaseline;
+                
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+                this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+                this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                this.renderer.toneMappingExposure = 1.0;
+                this.container.appendChild(this.renderer.domElement);
+
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(45, this.container.clientWidth / this.container.clientHeight, 0.1, 1000);
+                this.camera.position.set(0, 1.5, 5);
+
+                this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+                this.controls.enableDamping = true;
+                
+                this.model = null;
+                this.initLighting();
+                this.loadModel();
+            }
+
+            async initLighting() {
+                const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+                this.scene.add(ambient);
+                const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+                dir.position.set(3, 6, 4);
+                this.scene.add(dir);
+
+                new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr', (texture) => {
+                    texture.mapping = THREE.EquirectangularReflectionMapping;
+                    this.scene.environment = texture;
+                });
+            }
+
+            loadModel() {
+                const draco = new DRACOLoader();
+                draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/libs/draco/');
+                const loader = new GLTFLoader();
+                loader.setDRACOLoader(draco);
+
+                loader.load('splanchnology.glb', (gltf) => {
+                    this.model = gltf.scene;
+                    const box = new THREE.Box3().setFromObject(this.model);
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+                    const scale = 3.5 / Math.max(size.x, size.y, size.z);
+                    
+                    this.model.position.sub(center.multiplyScalar(scale));
+                    this.model.scale.setScalar(scale);
+                    this.scene.add(this.model);
+
+                    this.model.traverse(child => {
+                        if (child.isMesh) {
+                            const matName = Array.isArray(child.material) ? child.material[0]?.name : child.material?.name;
+                            const meshName = child.name.toLowerCase();
+                            
+                            // Precision mapping for comparison
+                            let sysKey = null;
+                            if (meshName.includes('liver') || meshName.includes('70')) sysKey = 'liver';
+                            else if (meshName.includes('kidney') || meshName.includes('renal') || meshName.includes('72') || meshName.includes('73')) sysKey = 'kidney';
+                            else if (meshName.includes('heart') || meshName.includes('cardiac') || meshName.includes('69')) sysKey = 'heart';
+                            
+                            child.userData.sysKey = sysKey;
+                            const cfg = ANATOMY_CONFIG[matName] || ANATOMY_CONFIG['Organ.001'];
+
+                            child.material = new THREE.MeshStandardMaterial({
+                                color: cfg.color,
+                                transparent: cfg.opacity < 1.0,
+                                opacity: cfg.opacity,
+                                metalness: cfg.metal || 0.1,
+                                roughness: cfg.rough || 0.7,
+                                emissive: sysKey ? new THREE.Color(0xef4444) : new THREE.Color(0x000000),
+                                emissiveIntensity: sysKey ? 0.4 : 0,
+                                side: THREE.DoubleSide
+                            });
+                        }
+                    });
+                    
+                    // Force a UI update to match slider if it's already moved
+                    updateSim(document.getElementById('sim-slider').value);
+                    
+                    // Hide overlay
+                    const overlay = this.container.querySelector('.canvas-overlay');
+                    if (overlay) overlay.style.display = 'none';
+                });
+            }
+
+            updateRisk(factor) {
+                if (!this.model) return;
+                // factor goes from 0 (Day 0) to 1.0 (Day 30+)
+                this.model.traverse(child => {
+                    if (child.isMesh && child.material && child.material.emissive) {
+                        const sysKey = child.userData.sysKey;
+                        
+                        // We only want to 'cure' the organs that were stressed
+                        // In this comparison, we transition from Baseline (Risk) to Recovery (Healthy)
+                        if (this.isBaseline) {
+                            // Baseline always stays at initial risk color
+                            child.material.emissive.setHex(0xef4444);
+                            child.material.emissiveIntensity = 0.4;
+                        } else {
+                            // Recovery model transitions Red -> Yellow -> Green
+                            const r = Math.max(0, 0.9 - factor);
+                            const g = Math.min(1.0, factor * 1.5);
+                            child.material.emissive.setRGB(r, g, 0.1);
+                            
+                            // As it gets greener, it pulses less
+                            child.material.emissiveIntensity = 0.5 * (1 - (factor * 0.8));
+                        }
+                    }
+                });
+            }
+
+            render() {
+                this.controls.update();
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        const engine1 = new ComparisonEngine('canvas-baseline', true);
+        const engine2 = new ComparisonEngine('canvas-recovery', false);
+
+        // SYNC CAMERAS
+        engine1.controls.addEventListener('change', () => {
+            engine2.camera.position.copy(engine1.camera.position);
+            engine2.camera.quaternion.copy(engine1.camera.quaternion);
+            engine2.controls.target.copy(engine1.controls.target);
+        });
+        engine2.controls.addEventListener('change', () => {
+            engine1.camera.position.copy(engine2.camera.position);
+            engine1.camera.quaternion.copy(engine2.camera.quaternion);
+            engine1.controls.target.copy(engine2.controls.target);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            engine1.render();
+            engine2.render();
+        }
+        animate();
+
+        // UI Logic
+        const slider = document.getElementById('sim-slider');
+        const dayText = document.getElementById('day-text');
+        const pill = document.getElementById('recovery-pill');
+        const narrative = document.getElementById('recovery-narrative');
+        const playBtn = document.getElementById('play-sim');
+
+        slider.oninput = function() {
+            updateSim(this.value);
+        };
+
+        // Initialize Data
+        const baselineData = BioTwinStorage.getBiomarkers();
+        if (baselineData) {
+            document.getElementById('val-cr-base').innerText = `${baselineData.creatinine} mg/dL`;
+            document.getElementById('val-alt-base').innerText = `${baselineData.alt} U/L`;
+            document.getElementById('val-tr-base').innerText = `${baselineData.troponin} ng/mL`;
+        }
+
+        function updateSim(day) {
+            dayText.innerText = `Day ${day}`;
+            pill.innerText = `RECOVERY: DAY ${day}`;
+            const factor = day / 30;
+            engine2.updateRisk(factor);
+            
+            if (baselineData) {
+                // Calculation Logic: Linear recovery toward normal range
+                // We simulate recovery by reducing the 'excess' above normal by the day factor
+                
+                const getRecoveredValue = (base, target, factor) => {
+                    const diff = base - target;
+                    if (diff <= 0) return base; // Already healthy
+                    return (base - (diff * factor)).toFixed(2);
+                };
+
+                const crSim = getRecoveredValue(baselineData.creatinine, 1.1, factor);
+                const altSim = getRecoveredValue(baselineData.alt, 40, factor);
+                const trSim = getRecoveredValue(baselineData.troponin, 0.01, factor);
+
+                document.getElementById('val-cr-sim').innerText = `${crSim} mg/dL`;
+                document.getElementById('val-alt-sim').innerText = `${altSim} U/L`;
+                document.getElementById('val-tr-sim').innerText = `${trSim} ng/mL`;
+                
+                // Color coding the values
+                document.getElementById('val-cr-sim').style.color = crSim <= 1.3 ? '#10b981' : '#f59e0b';
+                document.getElementById('val-alt-sim').style.color = altSim <= 56 ? '#10b981' : '#f59e0b';
+                document.getElementById('val-tr-sim').style.color = trSim <= 0.04 ? '#10b981' : '#f59e0b';
+
+                // Update XAI Explanations
+                const xaiContainer = document.getElementById('xai-explanation');
+                const renalStatus = document.getElementById('xai-renal-status');
+                const liverStatus = document.getElementById('xai-liver-status');
+                const heartStatus = document.getElementById('xai-heart-status');
+
+                if (day < 5) {
+                    xaiContainer.innerHTML = `<p><strong>Early Intervention Phase:</strong> The drug is entering the systemic circulation. We are observing initial stabilization of hepatocyte membranes. Renal filtration (Creatinine: ${crSim}) is starting to clear metabolic waste, though urea levels remain elevated above normal thresholds.</p>`;
+                    renalStatus.innerText = "Initiating Clearance"; renalStatus.style.color = "#f59e0b";
+                    liverStatus.innerText = "Membrane Stressed"; liverStatus.style.color = "#ef4444";
+                } else if (day < 15) {
+                    xaiContainer.innerHTML = `<p><strong>Active Recovery Phase:</strong> Peak therapeutic synergy detected. The Digital Twin shows a significant reduction in ALT (${altSim} U/L), indicating the inflammatory response in the liver is subsiding. Kidney GFR is improving, moving closer to the <strong>${baselineData.creatinine > 1.3 ? 'normal target of 1.1' : 'baseline'}</strong>.</p>`;
+                    renalStatus.innerText = "Improving GFR"; renalStatus.style.color = "#f59e0b";
+                    liverStatus.innerText = "Stabilizing"; liverStatus.style.color = "#f59e0b";
+                } else if (day < 25) {
+                    xaiContainer.innerHTML = `<p><strong>Homeostasis Re-establishment:</strong> Systemic markers are now converging with the <strong>Healthy Body Baseline</strong>. Myocardial load is optimal. The renal axis has successfully cleared the excess creatinine load. The 3D model transition to green reflects this return to physiological balance.</p>`;
+                    renalStatus.innerText = "Normalizing"; renalStatus.style.color = "#10b981";
+                    liverStatus.innerText = "Homeostasis"; liverStatus.style.color = "#10b981";
+                } else {
+                    xaiContainer.innerHTML = `<p><strong>Clinical Remission:</strong> All primary biomarkers are now within the 1-sigma range of a healthy adult. The treatment regimen has successfully reversed the detected pathology. The patient is now ready for maintenance phase monitoring.</p>`;
+                    renalStatus.innerText = "Fully Recovered"; renalStatus.style.color = "#10b981";
+                    liverStatus.innerText = "Optimal Health"; liverStatus.style.color = "#10b981";
+                    heartStatus.innerText = "Optimal Health"; heartStatus.style.color = "#10b981";
+                }
+            }
+            
+            if (day < 10) {
+                narrative.innerText = "Initial drug metabolism stage. Physiological markers show early stabilization in hepatic tissue.";
+            } else if (day < 22) {
+                narrative.innerText = "Peak therapeutic efficacy. Regenerative cellular logic detected in renal biomarkers. Homeostasis +14%.";
+            } else {
+                narrative.innerText = "Milestone achieved. Tissue inflammation neutralized. Projected renal blood flow returned to baseline.";
+            }
+        }
+
+        let playing = false;
+        let timer;
+        playBtn.onclick = () => {
+            if (playing) {
+                clearInterval(timer);
+                playBtn.innerHTML = '<ion-icon name="play-outline"></ion-icon>';
+            } else {
+                playBtn.innerHTML = '<ion-icon name="pause-outline"></ion-icon>';
+                timer = setInterval(() => {
+                    let v = parseInt(slider.value);
+                    if (v < 30) {
+                        v++;
+                        slider.value = v;
+                        updateSim(v);
+                    } else {
+                        clearInterval(timer);
+                        playing = false;
+                        playBtn.innerHTML = '<ion-icon name="play-outline"></ion-icon>';
+                    }
+                }, 100);
+            }
+            playing = !playing;
+        };
+    </script>
+</body>
+</html>

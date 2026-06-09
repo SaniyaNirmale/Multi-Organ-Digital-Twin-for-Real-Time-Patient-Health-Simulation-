@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Risk Overview</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+
+    <style>
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .risk-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            transition: transform 0.3s ease;
+        }
+
+        .risk-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .risk-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .risk-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-status {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .contributing-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .factor-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .factor-row {
+            margin-bottom: 1.5rem;
+        }
+
+        .factor-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .factor-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .factor-bar-bg {
+            height: 8px;
+            background: #f1f5f9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .factor-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        .explanation-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .status-high { color: #ef4444; }
+        .status-moderate { color: #f59e0b; }
+        .status-low { color: #10b981; }
+
+        .bg-high { background: #ef4444; }
+        .bg-moderate { background: #f59e0b; }
+        .bg-low { background: #10b981; }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon> Dashboard
+            </a>
+            <a href="patients.html" class="nav-item">
+                <ion-icon name="people-outline"></ion-icon> Patients
+            </a>
+            <a href="upload_report.html" class="nav-item">
+                <ion-icon name="cloud-upload-outline"></ion-icon> Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon> 3D Twin View
+            </a>
+            
+            <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+            <a href="organ_heart.html"  class="nav-item"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+            <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+            <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+            <a href="predictions.html" class="nav-item active">
+                <ion-icon name="pulse-outline"></ion-icon> Predictions
+            </a>
+            <a href="simulations.html" class="nav-item">
+                <ion-icon name="flask-outline"></ion-icon> Simulations
+            </a>
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item">
+                <ion-icon name="time-outline"></ion-icon> Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item">
+                <ion-icon name="settings-outline"></ion-icon> Settings
+            </a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon> Logout
+            </a>
+        </nav>
+    </aside>
+    <script src="api.js"></script>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div class="header-title">
+                <h2>Risk Overview</h2>
+                <p>AI predicted risk levels for key clinical conditions.</p>
+            </div>
+            <div id="patient-identity-badge" style="background: white; padding: 12px 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 12px;">
+                <div style="width: 32px; height: 32px; background: #f1f5f9; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--primary);">
+                    <ion-icon name="person-outline"></ion-icon>
+                </div>
+                <div>
+                    <div id="display-patient-name" style="font-size: 0.9rem; font-weight: 700; color: #1e293b;">Loading Patient...</div>
+                    <div id="display-patient-id" style="font-size: 0.75rem; color: #64748b; font-weight: 600;">ID: --</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Risk Grid -->
+        <div class="risk-grid">
+            <div class="risk-card" id="card-aki">
+                <div class="risk-icon status-high"><ion-icon name="shield-outline"></ion-icon></div>
+                <div class="risk-label">AKI Risk</div>
+                <div class="risk-status status-high" id="aki-status">—</div>
+            </div>
+            <div class="risk-card" id="card-cardiac">
+                <div class="risk-icon status-moderate"><ion-icon name="heart-outline"></ion-icon></div>
+                <div class="risk-label">Cardiac Risk</div>
+                <div class="risk-status status-moderate" id="cardiac-status">—</div>
+            </div>
+            <div class="risk-card" id="card-liver">
+                <div class="risk-icon status-moderate"><ion-icon name="medkit-outline"></ion-icon></div>
+                <div class="risk-label">Liver Risk</div>
+                <div class="risk-status status-moderate" id="liver-status">—</div>
+            </div>
+            <div class="risk-card" id="card-overall">
+                <div class="risk-icon status-high"><ion-icon name="shield-checkmark-outline"></ion-icon></div>
+                <div class="risk-label">Overall Risk</div>
+                <div class="risk-status status-high" id="overall-status">—</div>
+            </div>
+        </div>
+
+        <!-- Cross-Organ Syndromes -->
+        <div id="syndrome-section" style="display: none; margin-top: 2rem;">
+            <h4 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; color: #1e293b;">
+                <ion-icon name="git-branch-outline" style="color: var(--primary);"></ion-icon>
+                Cross-Organ Correlation Analysis
+            </h4>
+            <div id="syndrome-container" style="display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Syndrome Alerts will be injected here -->
+            </div>
+        </div>
+
+        <div class="contributing-section">
+            <!-- Biomarker Attribution -->
+            <div class="factor-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h4 id="attribution-title" style="margin: 0; color: #1e293b;">Biomarker Attribution: Kidneys</h4>
+                    <span style="font-size: 0.7rem; background: #f1f5f9; padding: 4px 10px; border-radius: 20px; color: #64748b; font-weight: 600;">LIVE REPORT DATA</span>
+                </div>
+                <div id="factors-list">
+                    <!-- Dynamic Organ-Specific Factors -->
+                </div>
+            </div>
+
+            <!-- Organ Metrics (Objective 1) -->
+            <div class="factor-card" id="organ-metrics-panel" style="margin-top: 2rem; display: none;">
+                <h4 style="margin-bottom: 1.5rem; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+                    <ion-icon name="stats-chart-outline" style="color: var(--primary);"></ion-icon>
+                    Physiological Parameters
+                </h4>
+                <div id="metrics-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Metrics will be injected here -->
+                </div>
+            </div>
+
+            <!-- Clinical Analysis -->
+            <div class="explanation-card">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <h4 style="margin: 0; color: #1e293b;">Clinical Analysis</h4>
+                        <span id="confidence-badge" style="background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700;">CONFIDENCE: 91%</span>
+                    </div>
+                    <p id="mechanism-text" style="font-size: 0.8rem; color: #0369a1; font-weight: 600; margin-bottom: 10px;">Mechanism: Analyzing physiological axis...</p>
+                    <p id="explanation-text" style="font-size: 0.9rem; color: #64748b; line-height: 1.6; margin-bottom: 2rem;">
+                        Select a risk category to see the detailed AI reasoning and clinical biomarker attribution for that specific organ system.
+                    </p>
+                </div>
+                <button id="btn-view-explanation" class="btn-new" style="width: 100%; justify-content: center; background: var(--primary);">View Full Explanation</button>
+            </div>
+        </div>
+
+        <!-- Explanation Modal -->
+        <div id="explanation-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2, 6, 23, 0.8); backdrop-filter: blur(8px); z-index:1000; align-items:center; justify-content:center; padding: 2rem;">
+            <div style="background:white; border-radius:32px; width:900px; max-width:100%; max-height: 90vh; position:relative; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+                <div style="padding: 2.5rem 3rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 id="modal-title" style="margin: 0; color: #0f172a; font-size: 1.5rem;">Comprehensive Clinical Assessment</h3>
+                        <p style="margin: 5px 0 0; color: #64748b; font-size: 0.85rem; font-weight: 500;">AI-Driven Physiological Diagnostic Summary</p>
+                    </div>
+                    <button onclick="document.getElementById('explanation-modal').style.display='none'" style="background: none; border: none; font-size: 1.5rem; color: #94a3b8; cursor: pointer;">
+                        <ion-icon name="close-outline"></ion-icon>
+                    </button>
+                </div>
+                
+                <div id="modal-content" style="padding: 3rem; overflow-y: auto; flex: 1;">
+                    <!-- Content injected by JS -->
+                </div>
+
+                <div style="padding: 1.5rem 3rem; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button onclick="window.print()" class="btn-new" style="background: #f1f5f9; color: #475569;">
+                        <ion-icon name="print-outline"></ion-icon> Print Report
+                    </button>
+                    <button onclick="document.getElementById('explanation-modal').style.display='none'" class="btn-new" style="padding: 0.8rem 2.5rem;">
+                        Close Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let predictionData = null;
+        let selectedType = 'AKI Risk';
+        let liveBiomarkers = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchRiskData();
+            
+            // Add click events to ALL cards
+            document.querySelectorAll('.risk-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const label = card.querySelector('.risk-label');
+                    if (!label) return;
+                    
+                    selectedType = label.innerText;
+                    updateExplanationSection(selectedType, predictionData);
+                    
+                    // Highlight selected card
+                    document.querySelectorAll('.risk-card').forEach(c => {
+                        c.style.border = '1px solid #f1f5f9';
+                        c.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.05)';
+                    });
+                    card.style.border = '2px solid var(--primary)';
+                    card.style.boxShadow = '0 10px 15px -3px rgba(37, 99, 235, 0.1)';
+                });
+            });
+
+            // View Explanation Button
+            document.getElementById('btn-view-explanation').addEventListener('click', () => {
+                showModal(selectedType);
+            });
+        });
+
+        async function fetchRiskData() {
+            const savedData = BioTwinStorage.getBiomarkers();
+            
+            if (!savedData) {
+                // If no data, show the placeholder instead of the risk grid
+                document.querySelector('.main-content').innerHTML = `
+                    <div style="padding: 4rem; text-align: center; background: white; border-radius: 32px; border: 1px solid #f1f5f9; margin-top: 2rem;">
+                        <ion-icon name="cloud-upload-outline" style="font-size: 4rem; color: #cbd5e1;"></ion-icon>
+                        <h3 style="margin-top: 1.5rem; color: #1e293b;">No Patient Data Detected</h3>
+                        <p style="color: #64748b; margin-bottom: 2rem;">Please upload a medical report to view AI risk assessments.</p>
+                        <a href="upload_report.html" class="btn-new" style="display: inline-flex; justify-content: center;">Upload Report Now</a>
+                    </div>`;
+                return;
+            }
+            
+            // Populate Identity Badge
+            document.getElementById('display-patient-name').innerText = savedData.patient_name || 'Anonymous Patient';
+            document.getElementById('display-patient-id').innerText = `ID: ${savedData.patient_id || 'N/A'}`;
+            
+            liveBiomarkers = savedData;
+
+            // Show loading state on cards
+            ['aki-status','cardiac-status','liver-status','overall-status'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.innerText = '…'; el.className = 'risk-status'; }
+            });
+
+            try {
+                const riskRes = await fetch('http://127.0.0.1:8000/api/v1/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(liveBiomarkers)
+                });
+                predictionData = await riskRes.json();
+                // Cache predictions for other pages
+                BioTwinStorage.savePredictions(predictionData);
+                updateUI(predictionData, liveBiomarkers);
+            } catch (err) {
+                console.error("Failed to fetch real risk data:", err);
+                ['aki-status','cardiac-status','liver-status','overall-status'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) { el.innerText = 'Error'; el.className = 'risk-status status-high'; }
+                });
+            }
+        }
+
+        function updateUI(risks, inputData) {
+            // Use probability fields from new API response
+            updateRiskCard('aki-status', risks.aki?.probability ?? 0);
+            updateRiskCard('cardiac-status', risks.cardiac?.probability ?? 0);
+            updateRiskCard('liver-status', risks.liver?.probability ?? (inputData.alt > 40 ? 0.35 : 0.05));
+
+            const overallProb = risks.organ_health?.overall_model_risk_index ??
+                ((risks.aki?.probability ?? 0) + (risks.cardiac?.probability ?? 0) + (risks.liver?.probability ?? 0)) / 3;
+            updateRiskCard('overall-status', overallProb);
+
+            // Highlight risk cards with border
+            ['aki', 'cardiac', 'liver', 'overall'].forEach(type => {
+                const cardId = type === 'overall' ? 'card-overall' : `card-${type}`;
+                const statusId = `${type === 'overall' ? 'overall' : type}-status`;
+                const el = document.getElementById(statusId);
+                const card = document.getElementById(cardId);
+                if (el && card) {
+                    const statusText = el.innerText.toLowerCase();
+                    card.style.borderTop = statusText === 'high' ? '3px solid #ef4444' :
+                        statusText === 'moderate' ? '3px solid #f59e0b' : '3px solid #10b981';
+                }
+            });
+
+            // --- Syndrome Section Update ---
+            const syndromeSection = document.getElementById('syndrome-section');
+            const syndromeContainer = document.getElementById('syndrome-container');
+            const hrs = risks.syndromes?.hepatorenal_syndrome;
+
+            if (hrs && hrs.risk_score > 0) {
+                syndromeSection.style.display = 'block';
+                const borderColor = hrs.risk_score > 0.6 ? '#ef4444' : '#f59e0b';
+                const statusClass = hrs.risk_score > 0.6 ? 'status-high' : 'status-moderate';
+                syndromeContainer.innerHTML = `
+                    <div class="risk-card" style="cursor:default;border-left:5px solid ${borderColor};">
+                        <div class="risk-icon ${statusClass}"><ion-icon name="alert-circle-outline"></ion-icon></div>
+                        <div>
+                            <div style="font-weight:700;color:#1e293b">Hepatorenal Syndrome Risk</div>
+                            <div style="font-size:0.8rem;color:#64748b;margin-top:5px">${hrs.description}</div>
+                        </div>
+                        <div class="risk-status ${statusClass}">${hrs.status}</div>
+                    </div>`;
+            } else if (syndromeSection) {
+                syndromeSection.style.display = 'none';
+            }
+
+            updateExplanationSection('AKI Risk', risks);
+        }
+
+        function updateExplanationSection(type, risks) {
+            if (!risks) return;
+            const factorsList     = document.getElementById('factors-list');
+            const title           = document.getElementById('attribution-title');
+            const explanationText = document.getElementById('explanation-text');
+            const metricsPanel    = document.getElementById('organ-metrics-panel');
+            const metricsGrid     = document.getElementById('metrics-grid');
+            const mechanismText   = document.getElementById('mechanism-text');
+            const confidenceBadge = document.getElementById('confidence-badge');
+
+            const typeLower = type.toLowerCase();
+            const isAKI     = typeLower.includes('aki');
+            const isCardiac = typeLower.includes('cardiac');
+            const isLiver   = typeLower.includes('liver');
+            const isOverall = typeLower.includes('overall');
+
+            // ── OVERALL RISK: show cross-organ summary ────────────────────────
+            if (isOverall) {
+                title.innerText = 'Systemic Risk Overview';
+                mechanismText.innerText = 'Mechanism: Composite organ risk index — mean of Kidney, Liver, and Heart health scores (inverted).';
+                confidenceBadge.innerText = 'COMPOSITE INDEX';
+
+                const oh = risks.organ_health || {};
+                const overallRisk = oh.overall_model_risk_index ?? 0;
+                const kidneyH = oh.kidney?.health_score ?? 0;
+                const liverH  = oh.liver?.health_score  ?? 0;
+                const heartH  = oh.heart?.health_score  ?? 0;
+
+                explanationText.innerText =
+                    `Systemic risk index: ${Math.round(overallRisk * 100)}%. ` +
+                    `This represents the mean impairment across all three organ systems. ` +
+                    `A higher score indicates greater combined physiological burden.`;
+
+                // Show per-organ health scores in metrics panel
+                metricsPanel.style.display = 'block';
+                metricsGrid.innerHTML = `
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">Kidney Health</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:#3b82f6">${Math.round(kidneyH*100)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">Liver Health</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:#10b981">${Math.round(liverH*100)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">Heart Health</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:#ef4444">${Math.round(heartH*100)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">System Risk</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:${overallRisk>0.6?'#ef4444':overallRisk>0.3?'#f59e0b':'#10b981'}">${Math.round(overallRisk*100)}%</div>
+                    </div>`;
+
+                // Show all organs as factor bars
+                factorsList.innerHTML = [
+                    { name: 'Kidney (AKI)',   impact: risks.aki?.probability    ?? 0, color: '#3b82f6' },
+                    { name: 'Cardiac',        impact: risks.cardiac?.probability ?? 0, color: '#ef4444' },
+                    { name: 'Liver Injury',   impact: risks.liver?.probability   ?? 0, color: '#10b981' },
+                    { name: 'Cross-Organ Risk', impact: overallRisk,                   color: '#6366f1' }
+                ].map(f => {
+                    const pct = Math.round(f.impact * 100);
+                    return `
+                    <div class="factor-item" style="margin-bottom:1.5rem">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                            <span style="font-size:0.85rem;font-weight:600">${f.name}</span>
+                            <span style="font-size:0.85rem;color:#64748b">${pct}%</span>
+                        </div>
+                        <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden">
+                            <div style="width:${pct}%;height:100%;background:${f.color};border-radius:3px;transition:width 0.8s ease"></div>
+                        </div>
+                    </div>`;
+                }).join('');
+                return;
+            }
+
+            // ── SINGLE ORGAN: AKI / Cardiac / Liver ──────────────────────────
+            let key     = isAKI ? 'aki' : (isCardiac ? 'cardiac' : (isLiver ? 'liver' : null));
+            let organKey = isAKI ? 'kidney' : (isCardiac ? 'heart' : (isLiver ? 'liver' : null));
+
+            // Guard: if organKey is null (unknown type), do nothing
+            if (!key || !organKey) return;
+
+            // Organ health metrics panel
+            if (risks.organ_health && risks.organ_health[organKey]) {
+                metricsPanel.style.display = 'block';
+                const m = risks.organ_health[organKey];
+                metricsGrid.innerHTML = `
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">Health Score</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--primary)">${Math.round((m.health_score||0)*100)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">Damage Level</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:#ef4444">${Math.round((m.damage_level||0)*100)}%</div>
+                    </div>
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">Recovery Rate</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:#10b981">${(m.recovery_rate||0).toFixed(2)}x</div>
+                    </div>
+                    <div class="metric-item">
+                        <label style="font-size:0.7rem;color:#64748b;text-transform:uppercase;font-weight:700">Sensitivity</label>
+                        <div style="font-size:1.1rem;font-weight:700;color:#f59e0b">${(m.sensitivity_factor||0).toFixed(2)}&sigma;</div>
+                    </div>`;
+
+                const mechanisms = {
+                    kidney: 'Mechanism: Glomerular filtration impairment — CKD-EPI eGFR algorithm applied.',
+                    heart:  'Mechanism: Myocardial cell leakage detected via troponin-T/I axis (4th Universal Definition of MI).',
+                    liver:  'Mechanism: Hepatocyte membrane permeability increase — ALT/AST × ULN (CIOMS DILI grading).'
+                };
+                mechanismText.innerText = mechanisms[organKey] || '';
+                const conf = risks[key]?.risk_pct ? `${(100 - risks[key].risk_pct * 0.1).toFixed(0)}%` : '91%';
+                confidenceBadge.innerText = `CONFIDENCE: ${conf}`;
+            }
+
+            // Factor bars from real API top_factors
+            if (risks[key]) {
+                const data = risks[key];
+                title.innerText = `Biomarker Attribution: ${type}`;
+                explanationText.innerText = data.clinical_explanation || '';
+
+                factorsList.innerHTML = (data.top_factors || []).map(f => {
+                    const impact = f.impact ?? 0;
+                    const pct = Math.round(impact * 100);
+                    const barColor = impact > 0.6 ? '#ef4444' : (impact > 0.3 ? '#f59e0b' : '#10b981');
+                    const valueLabel = f.value !== undefined ? ` (${f.value} ${f.unit || ''})` : '';
+                    return `
+                    <div class="factor-item" style="margin-bottom:1.5rem">
+                        <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                            <span style="font-size:0.85rem;font-weight:600">${f.name}${valueLabel}</span>
+                            <span style="font-size:0.85rem;color:#64748b">${pct}% Impact</span>
+                        </div>
+                        <div style="height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden">
+                            <div style="width:${pct}%;height:100%;background:${barColor};border-radius:3px;transition:width 0.8s ease"></div>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function showModal(type) {
+            const modal = document.getElementById('explanation-modal');
+            const content = document.getElementById('modal-content');
+            
+            if (!predictionData) {
+                alert("Please wait for AI analysis to complete.");
+                return;
+            }
+
+            modal.style.display = 'flex';
+            
+            const p = predictionData;
+            const biomarkers = BioTwinStorage.getBiomarkers() || {};
+
+            // Structure the In-Depth Multi-Organ Report
+            let html = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 3rem;">
+                    <section>
+                        <h5 style="color:var(--primary); text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em; margin-bottom:1.5rem;">1. Renal Hemodynamics (Kidney)</h5>
+                        <div style="background:#eff6ff; padding:1.5rem; border-radius:16px; border:1px solid #dbeafe;">
+                            <div style="font-weight:700; color:#1e40af; margin-bottom:8px;">${(p.aki?.status || 'Unknown').toUpperCase()} RISK DETECTED</div>
+                            <p style="font-size:0.85rem; color:#1e3a8a; line-height:1.6; margin:0;">
+                                ${p.aki?.clinical_explanation || 'Awaiting renal axis resolution...'}
+                            </p>
+                            <div style="margin-top:1rem; display:flex; gap:10px;">
+                                <div style="background:white; padding:5px 10px; border-radius:8px; font-size:0.7rem; font-weight:700; color:#1e40af;">Creatinine: ${biomarkers.creatinine || '--'} mg/dL</div>
+                                <div style="background:white; padding:5px 10px; border-radius:8px; font-size:0.7rem; font-weight:700; color:#1e40af;">AKI Prob: ${((p.aki?.probability || 0)*100).toFixed(1)}%</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h5 style="color:#ef4444; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em; margin-bottom:1.5rem;">2. Myocardial Integrity (Heart)</h5>
+                        <div style="background:#fef2f2; padding:1.5rem; border-radius:16px; border:1px solid #fee2e2;">
+                            <div style="font-weight:700; color:#991b1b; margin-bottom:8px;">${(p.cardiac?.status || 'Unknown').toUpperCase()} CARDIAC STRESS</div>
+                            <p style="font-size:0.85rem; color:#7f1d1d; line-height:1.6; margin:0;">
+                                ${p.cardiac?.clinical_explanation || 'Awaiting myocardial pattern matching...'}
+                            </p>
+                            <div style="margin-top:1rem; display:flex; gap:10px;">
+                                <div style="background:white; padding:5px 10px; border-radius:8px; font-size:0.7rem; font-weight:700; color:#991b1b;">Troponin: ${biomarkers.troponin || '--'} ng/mL</div>
+                                <div style="background:white; padding:5px 10px; border-radius:8px; font-size:0.7rem; font-weight:700; color:#991b1b;">MACE Risk: ${((p.cardiac?.probability || 0)*100).toFixed(1)}%</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div style="margin-bottom: 3rem;">
+                    <h5 style="color:#10b981; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em; margin-bottom:1.5rem;">3. Hepatocyte Status & Systemic Synergy</h5>
+                    <div style="background:#f0fdf4; padding:1.5rem; border-radius:16px; border:1px solid #dcfce7;">
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem;">
+                            <div>
+                                <div style="font-weight:700; color:#166534; margin-bottom:8px;">LIVER BIO-STATUS</div>
+                                <p style="font-size:0.85rem; color:#14532d; line-height:1.6; margin:0;">
+                                    Enzymatic activity (ALT: ${biomarkers.alt || '--'} U/L) indicates ${(p.organ_health?.liver?.category || 'normal').toLowerCase()}. 
+                                    Metabolic efficiency is estimated at ${Math.round((p.organ_health?.liver?.health_score || 1)*100)}%.
+                                </p>
+                            </div>
+                            <div style="border-left: 1px solid #bbf7d0; padding-left: 2rem;">
+                                <div style="font-weight:700; color:#166534; margin-bottom:8px;">SYSTEMIC INTERACTION</div>
+                                <p style="font-size:0.85rem; color:#14532d; line-height:1.6; margin:0;">
+                                    ${p.syndromes?.hepatorenal_syndrome?.description || 'No systemic organ-failure crosstalk detected.'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <section>
+                    <h5 style="color:#6366f1; text-transform:uppercase; font-size:0.75rem; letter-spacing:0.05em; margin-bottom:1.5rem;">4. AI Clinical Recommendation</h5>
+                    <div style="background:#f5f3ff; padding:2rem; border-radius:16px; border: 1px dashed #c4b5fd;">
+                        <ul style="margin:0; padding-left:1.2rem; font-size:0.9rem; color:#4338ca; line-height:1.8;">
+                            <li><strong>Immediate Action:</strong> ${p.cardiac?.probability > 0.5 ? 'Continuous cardiac monitoring and EKG mandated.' : 'Monitor vital trends; no immediate cardiac emergency.'}</li>
+                            <li><strong>Renal Protocol:</strong> ${p.aki?.probability > 0.3 ? 'Avoid nephrotoxic agents (NSAIDs, certain antibiotics); initiate hydration protocol.' : 'Maintain normal hydration; monitor creatinine levels weekly.'}</li>
+                            <li><strong>Diagnostic Follow-up:</strong> Recommend metabolic panel and baseline imaging for identified high-risk regions.</li>
+                            <li><strong>Long-term:</strong> Initiate systemic screening based on the ${biomarkers.age || 45}-year-old age cohort risk profile.</li>
+                        </ul>
+                    </div>
+                </section>
+            `;
+            
+            content.innerHTML = html;
+        }
+
+        function updateRiskCard(id, prob) {
+            const el = document.getElementById(id);
+            let status = 'Low';
+            if (prob > 0.6) status = 'High';
+            else if (prob > 0.3) status = 'Moderate';
+
+            el.innerText = status;
+            el.className = 'risk-status ' + getStatusClass(status);
+            el.parentElement.querySelector('.risk-icon').className = 'risk-icon ' + getStatusClass(status);
+        }
+
+        function getStatusClass(status) {
+            return 'status-' + status.toLowerCase();
+        }
+    </script>
+</body>
+</html>

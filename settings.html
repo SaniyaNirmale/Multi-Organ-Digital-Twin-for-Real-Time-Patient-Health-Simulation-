@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Settings</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon> Dashboard
+            </a>
+            <a href="patients.html" class="nav-item">
+                <ion-icon name="people-outline"></ion-icon> Patients
+            </a>
+            <a href="upload_report.html" class="nav-item">
+                <ion-icon name="cloud-upload-outline"></ion-icon> Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon> 3D Twin View
+            </a>
+            
+            <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+            <a href="organ_heart.html"  class="nav-item"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+            <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+            <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+            <a href="predictions.html" class="nav-item">
+                <ion-icon name="pulse-outline"></ion-icon> Predictions
+            </a>
+            <a href="simulations.html" class="nav-item">
+                <ion-icon name="flask-outline"></ion-icon> Simulations
+            </a>
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item">
+                <ion-icon name="time-outline"></ion-icon> Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <ion-icon name="settings-outline"></ion-icon> Settings
+            </a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header" style="margin-bottom: 2rem;">
+            <div class="header-title">
+                <h2>Settings</h2>
+                <p>Manage your account, clinical preferences, and AI thresholds.</p>
+            </div>
+        </header>
+
+        <div class="data-card" style="padding: 2.5rem; max-width: 800px;">
+            <h4 style="margin-bottom: 2rem;">Clinical Preferences</h4>
+            
+            <div style="display: flex; flex-direction: column; gap: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h5 style="margin: 0; font-size: 1rem;">Auto-Generate Digital Twin</h5>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Automatically build 3D models after successful report extraction.</p>
+                    </div>
+                    <div id="toggle-twin" onclick="toggleAutoTwin()" style="width: 50px; height: 26px; background: #3b82f6; border-radius: 13px; position: relative; cursor: pointer; transition: all 0.3s;">
+                        <div id="toggle-knob" style="width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; right: 3px; top: 3px; transition: all 0.3s;"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h5 style="margin: 0; font-size: 1rem;">AI Confidence Threshold</h5>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Minimum confidence score for clinical alerts.</p>
+                    </div>
+                    <select id="select-threshold" style="padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+                        <option value="80">80%</option>
+                        <option value="90" selected>90%</option>
+                        <option value="95">95%</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h5 style="margin: 0; font-size: 1rem;">SHAP Attribution Depth</h5>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Control the detail level of AI factor explanations.</p>
+                    </div>
+                    <select id="select-depth" style="padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+                        <option value="standard">Standard</option>
+                        <option value="deep" selected>Deep Clinical</option>
+                    </select>
+                </div>
+
+                <!-- New Settings -->
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
+                    <div>
+                        <h5 style="margin: 0; font-size: 1rem;">HDR Rendering (Cinematic)</h5>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">High-fidelity lighting vs. Performance mode.</p>
+                    </div>
+                    <div id="toggle-hdr" onclick="toggleHDR()" style="width: 50px; height: 26px; background: #3b82f6; border-radius: 13px; position: relative; cursor: pointer; transition: all 0.3s;">
+                        <div id="knob-hdr" style="width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; right: 3px; top: 3px; transition: all 0.3s;"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <h5 style="margin: 0; font-size: 1rem;">Anatomical Transparency</h5>
+                        <span id="transparency-val" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">100%</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #64748b;">Adjust visibility of bones/skeletal framework.</p>
+                    <input type="range" id="slider-transparency" min="0" max="100" value="100" oninput="updateTransVal(this.value)" style="width: 100%; accent-color: var(--primary);">
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem;">
+                    <div>
+                        <h5 style="margin: 0; font-size: 1rem;">Ghost Patient Data</h5>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-top: 4px;">Anonymize patient names (Hide Identity mode).</p>
+                    </div>
+                    <div id="toggle-ghost" onclick="toggleGhost()" style="width: 50px; height: 26px; background: #cbd5e1; border-radius: 13px; position: relative; cursor: pointer; transition: all 0.3s;">
+                        <div id="knob-ghost" style="width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; left: 3px; top: 3px; transition: all 0.3s;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="saveSettings()" class="btn-new" style="margin-top: 3rem; width: 100%; justify-content: center;">Save Preferences</button>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        let autoTwin = true;
+        let hdrOn = true;
+        let ghostOn = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const settings = JSON.parse(localStorage.getItem('biotwin_settings') || '{}');
+            
+            // Auto Twin
+            autoTwin = settings.autoTwin !== false;
+            setToggle('toggle-twin', 'toggle-knob', autoTwin);
+            
+            // HDR
+            hdrOn = settings.hdr !== false;
+            setToggle('toggle-hdr', 'knob-hdr', hdrOn);
+
+            // Ghost
+            ghostOn = settings.ghost === true;
+            setToggle('toggle-ghost', 'knob-ghost', ghostOn);
+
+            // Transparency
+            if (settings.transparency !== undefined) {
+                document.getElementById('slider-transparency').value = settings.transparency;
+                updateTransVal(settings.transparency);
+            }
+            
+            if (settings.threshold) document.getElementById('select-threshold').value = settings.threshold;
+            if (settings.depth) document.getElementById('select-depth').value = settings.depth;
+        });
+
+        function setToggle(bgId, knobId, isOn) {
+            const bg = document.getElementById(bgId);
+            const knob = document.getElementById(knobId);
+            if (isOn) {
+                bg.style.background = '#3b82f6';
+                knob.style.right = '3px';
+                knob.style.left = 'auto';
+            } else {
+                bg.style.background = '#cbd5e1';
+                knob.style.right = 'auto';
+                knob.style.left = '3px';
+            }
+        }
+
+        function toggleAutoTwin() { autoTwin = !autoTwin; setToggle('toggle-twin', 'toggle-knob', autoTwin); }
+        function toggleHDR() { hdrOn = !hdrOn; setToggle('toggle-hdr', 'knob-hdr', hdrOn); }
+        function toggleGhost() { ghostOn = !ghostOn; setToggle('toggle-ghost', 'knob-ghost', ghostOn); }
+
+        function updateTransVal(v) {
+            document.getElementById('transparency-val').innerText = v + '%';
+        }
+
+        function saveSettings() {
+            const settings = {
+                autoTwin: autoTwin,
+                hdr: hdrOn,
+                ghost: ghostOn,
+                transparency: document.getElementById('slider-transparency').value,
+                threshold: document.getElementById('select-threshold').value,
+                depth: document.getElementById('select-depth').value
+            };
+            localStorage.setItem('biotwin_settings', JSON.stringify(settings));
+            
+            const btn = document.querySelector('.btn-new');
+            btn.innerText = 'Preferences Saved!';
+            btn.style.background = '#10b981';
+            setTimeout(() => { btn.innerText = 'Save Preferences'; btn.style.background = '#3b82f6'; }, 2000);
+        }
+    </script>
+</body>
+</html>
