@@ -32,9 +32,14 @@ Pydantic models.  Example::
         return compute_organ_health(liver, kidney, cardiac)
 """
 
-from __future__ import annotations
-
 import json
+import sys
+
+if sys.stdout.encoding != 'utf-8':
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except AttributeError:
+        pass
 
 from src.egfr_calculator import calculate_egfr
 from src.liver_scoring import assess_liver_injury
@@ -138,11 +143,11 @@ def _print_summary(profile: dict) -> None:
 
     print(f"\n  {'Organ':<12} {'Model Health Score':>20}  {'Status / Finding'}")
     print(f"  {'-'*12}  {'-'*18}  {'-'*30}")
-    print(f"  {'Kidney':<12} {k['kidney_model_health_score']:>18.2%}  "
+    print(f"  {'Kidney':<12} {k['health_score']:>18.2%}  "
           f"{k['ckd_stage']} — {k['stage_description']}")
-    print(f"  {'Liver':<12} {l['liver_model_health_score']:>18.2%}  "
+    print(f"  {'Liver':<12} {l['health_score']:>18.2%}  "
           f"{l['category']} (ALT {l['alt_multiple']}× ULN)")
-    print(f"  {'Heart':<12} {h['heart_model_health_score']:>18.2%}  "
+    print(f"  {'Heart':<12} {h['health_score']:>18.2%}  "
           f"{h['category']} (Troponin ratio {h['troponin_ratio']}×)")
 
     print(f"\n  {'Overall Model Risk Index':.<35} {risk:.4f}  ({risk:.2%})")

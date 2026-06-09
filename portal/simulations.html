@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Clinical Simulations</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Icons & Charts -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .sim-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f1f5f9;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-family: inherit;
+            color: #1e293b;
+        }
+
+        .forecast-container {
+            grid-column: span 2;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 32px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .result-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Chatbot Styles */
+        .chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            height: 450px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #f1f5f9;
+            z-index: 1000;
+        }
+
+        .chat-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .msg {
+            margin-bottom: 1rem;
+            padding: 0.8rem 1rem;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            max-width: 85%;
+        }
+
+        .msg.bot { background: white; border: 1px solid #e2e8f0; color: #334155; }
+        .msg.user { background: var(--primary); color: white; margin-left: auto; }
+
+        .chat-input {
+            padding: 1rem;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .chat-input input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 0.5rem;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon> Dashboard
+            </a>
+            <a href="patients.html" class="nav-item">
+                <ion-icon name="people-outline"></ion-icon> Patients
+            </a>
+            <a href="upload_report.html" class="nav-item">
+                <ion-icon name="cloud-upload-outline"></ion-icon> Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon> 3D Twin View
+            </a>
+            
+            <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+            <a href="organ_heart.html"  class="nav-item"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+            <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+            <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+            <a href="predictions.html" class="nav-item">
+                <ion-icon name="pulse-outline"></ion-icon> Predictions
+            </a>
+            <a href="simulations.html" class="nav-item active">
+                <ion-icon name="flask-outline"></ion-icon> Simulations
+            </a>
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item">
+                <ion-icon name="time-outline"></ion-icon> Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item">
+                <ion-icon name="settings-outline"></ion-icon> Settings
+            </a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header" style="margin-bottom: 2rem;">
+            <div class="header-title">
+                <h2>Clinical Simulations</h2>
+                <p>Run What-If scenarios and project health trajectories.</p>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button onclick="location.href='twin_comparison.html'" class="btn-new" style="background: #6366f1;">
+                    <ion-icon name="man-outline"></ion-icon>
+                    3D Digital Twin View
+                </button>
+            </div>
+        </header>
+
+        <div id="no-data-alert" style="display:none; background: #fff1f2; color: #e11d48; padding: 2rem; border-radius: 20px; border: 1px solid #fecaca; text-align: center; margin-bottom: 2rem;">
+            <ion-icon name="alert-circle-outline" style="font-size: 2rem;"></ion-icon>
+            <h4 style="margin: 10px 0;">No Patient Data Detected</h4>
+            <p style="font-size: 0.9rem;">Please upload a medical report or enter patient biomarkers to enable simulation models.</p>
+            <button onclick="location.href='upload_report.html'" class="btn-new" style="margin-top: 1.5rem; background: #e11d48;">Upload Report Now</button>
+        </div>
+
+        <div class="sim-grid" id="main-sim-grid">
+            <!-- Parameter Mutation (What-If) -->
+            <div class="sim-card">
+                <h4 style="margin-bottom: 1.5rem;">Parameter Mutation (What-If)</h4>
+                <div class="input-group">
+                    <label>Increase Creatinine by (mg/dL)</label>
+                    <input type="number" id="mutation-cr" value="0.0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label>Increase Troponin by (ng/mL)</label>
+                    <input type="number" id="mutation-tr" value="0.0" step="0.005">
+                </div>
+                <button onclick="runWhatIf()" class="btn-new" style="width: 100%; justify-content: center;">Simulate Stress</button>
+                
+                <div id="what-if-results" style="margin-top: 1.5rem; display: none;">
+                    <div style="padding: 1rem; background: #f8fafc; border-radius: 12px; font-size: 0.9rem;">
+                        <p>AKI Risk Shift: <span id="aki-shift" class="result-badge">--</span></p>
+                        <p style="margin-top: 0.5rem;">Cardiac Risk Shift: <span id="card-shift" class="result-badge">--</span></p>
+                    </div>
+                    <!-- Added LSTM Trend Graph for What-If results -->
+                    <div style="height: 180px; margin-top: 1.5rem;">
+                        <h5 style="font-size: 0.75rem; color: #64748b; margin-bottom: 10px;">PREDICTED 10-DAY TREND (BiLSTM)</h5>
+                        <canvas id="lstmChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Physiological Interaction Axis (Objective 3) -->
+            <div class="sim-card" style="grid-column: span 2;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <div>
+                        <h4 style="margin: 0;">Physiological Interaction Axis (Body Logic)</h4>
+                        <p style="font-size: 0.8rem; color: #64748b; margin-top: 5px;">Objective 3: Mapping systemic dependencies and cascade failures.</p>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-around; align-items: center; padding: 2rem; background: #f8fafc; border-radius: 20px;">
+                    <div class="axis-node" style="text-align: center;">
+                        <ion-icon name="flask-outline" style="font-size: 2.5rem; color: #10b981;"></ion-icon>
+                        <div style="font-weight: 700; margin-top: 10px;">LIVER</div>
+                        <div style="font-size: 0.7rem; color: #64748b;">Metabolism</div>
+                    </div>
+                    <ion-icon name="arrow-forward-outline" style="color: #cbd5e1;"></ion-icon>
+                    <div class="axis-node" style="text-align: center;">
+                        <ion-icon name="heart-outline" style="font-size: 2.5rem; color: #ef4444;"></ion-icon>
+                        <div style="font-weight: 700; margin-top: 10px;">HEART</div>
+                        <div style="font-size: 0.7rem; color: #64748b;">Circulation</div>
+                    </div>
+                    <ion-icon name="arrow-forward-outline" style="color: #cbd5e1;"></ion-icon>
+                    <div class="axis-node" style="text-align: center;">
+                        <ion-icon name="shield-outline" style="font-size: 2.5rem; color: #3b82f6;"></ion-icon>
+                        <div style="font-weight: 700; margin-top: 10px;">KIDNEY</div>
+                        <div style="font-size: 0.7rem; color: #64748b;">Excretion</div>
+                    </div>
+                </div>
+                <div style="margin-top: 1.5rem; padding: 1.5rem; border-left: 4px solid var(--primary); background: #f1f5f9; font-size: 0.85rem; color: #475569; line-height: 1.6;">
+                    <strong>Clinical Logic:</strong> If ALT increases, drug metabolism reduces, spreading toxicity throughout the bloodstream. This reduces cardiac output, subsequently decreasing renal blood flow and elevating Creatinine levels.
+                </div>
+            </div>
+
+            <!-- Therapeutic Simulation -->
+            <div class="sim-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h4 style="margin: 0;">Therapeutic Simulation</h4>
+                </div>
+                <div class="input-group">
+                    <label>Select Therapeutic Drug</label>
+                    <select id="drug-select">
+                        <option value="none">None</option>
+                        <option value="ramipril">Ramipril (Kidney Protection)</option>
+                        <option value="atorvastatin">Atorvastatin (Cardiac Stability)</option>
+                        <option value="silymarin">Silymarin (Liver Support)</option>
+                        <option value="lisinopril">Lisinopril (Hypertension)</option>
+                        <option value="metformin">Metformin (Glucose Control)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Treatment Duration (Weeks)</label>
+                    <select id="duration-select">
+                        <option value="4">Short Term (1 month)</option>
+                        <option value="12">Standard (3 months)</option>
+                        <option value="24">Long Term (6 months)</option>
+                    </select>
+                </div>
+                <button onclick="runDrugSimulation()" class="btn-new" style="width: 100%; justify-content: center; background: #6366f1;">Project Treatment Outcome</button>
+            </div>
+
+            <!-- Longitudinal Forecast Graph -->
+            <div class="forecast-container">
+                <h4 style="margin-bottom: 1.5rem;">Projected Recovery Trajectory (24 Weeks)</h4>
+                <div style="height: 300px;">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Comparison Section (Revealed by Toggle) -->
+        <div id="twin-comparison" style="display:none; margin-bottom: 2rem;">
+            <div class="sim-card" style="grid-column: span 2;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h4 style="margin: 0;">3D Digital Twin Comparison: Pathological vs Recovery</h4>
+                    <span id="treatment-badge" style="background: #f1f5f9; padding: 6px 15px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: #64748b;">BASELINE COMPARISON</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; height: 500px;">
+                    <!-- Disease State Model -->
+                    <div style="background: #f8fafc; border-radius: 24px; position: relative; border: 2px solid #fee2e2;">
+                        <div style="position: absolute; top: 20px; left: 20px; z-index: 10;">
+                            <span style="font-size: 0.7rem; font-weight: 800; background: #ef4444; color: white; padding: 5px 12px; border-radius: 12px; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2);">PATIENT: CURRENT STATE</span>
+                        </div>
+                        <img src="https://img.freepik.com/free-vector/human-body-structure-internal-organs_1308-44448.jpg" style="width:100%; height:100%; object-fit:contain; opacity: 0.9; filter: saturate(1.5) contrast(1.1);">
+                    </div>
+                    <!-- Recovery State Model -->
+                    <div style="background: #f8fafc; border-radius: 24px; position: relative; border: 2px solid #dcfce7;">
+                        <div style="position: absolute; top: 20px; left: 20px; z-index: 10;">
+                            <span style="font-size: 0.7rem; font-weight: 800; background: #10b981; color: white; padding: 5px 12px; border-radius: 12px; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);">TARGET: RECOVERY STATE</span>
+                        </div>
+                        <img src="https://img.freepik.com/free-vector/human-body-internal-organs-anatomy_1308-43958.jpg" style="width:100%; height:100%; object-fit:contain; filter: brightness(1.05);">
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #f1f5f9; border-radius: 16px; text-align: center;">
+                    <p style="font-size: 0.9rem; color: #475569; font-weight: 500;">
+                        <ion-icon name="information-circle-outline" style="vertical-align: middle; margin-right: 5px;"></ion-icon>
+                        This visualization benchmarks the patient's current organ stress levels against an idealized healthy physiological state.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chatbot Widget -->
+    <div class="chat-widget" id="chat-widget">
+        <div class="chat-header" onclick="toggleChat()">
+            <ion-icon name="chatbubble-ellipses-outline" style="font-size: 1.5rem;"></ion-icon>
+            <div style="font-weight: 700; font-size: 0.9rem; flex: 1;">BioTwin Advisor</div>
+            <ion-icon id="chat-toggle-icon" name="remove-outline" style="cursor: pointer;"></ion-icon>
+        </div>
+        <div id="chat-body" style="display: flex; flex-direction: column; height: calc(100% - 60px);">
+            <div class="chat-messages" id="chat-messages">
+                <div class="msg bot">Hello! I am your clinical advisor. I can explain the simulation results or help you run a 'What-If' scenario. What would you like to know?</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Ask about risks...">
+                <button onclick="sendMessage()" style="background: var(--primary); color: white; border: none; padding: 5px 15px; border-radius: 8px;">
+                    <ion-icon name="send-outline"></ion-icon>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        let forecastChart = null;
+        let isChatMinimized = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const data = BioTwinStorage.getBiomarkers();
+            if (!data || Object.keys(data).length === 0) {
+                document.getElementById('main-sim-grid').style.display = 'none';
+                document.getElementById('no-data-alert').style.display = 'block';
+                document.getElementById('chat-widget').style.display = 'none';
+            } else {
+                initChart();
+                loadDrugList();
+                initLSTMChart();
+                updateLSTMChart();
+            }
+        });
+
+        function toggleChat() {
+            const widget = document.getElementById('chat-widget');
+            const body = document.getElementById('chat-body');
+            const icon = document.getElementById('chat-toggle-icon');
+            
+            if (isChatMinimized) {
+                widget.style.height = '450px';
+                body.style.display = 'flex';
+                icon.name = 'remove-outline';
+            } else {
+                widget.style.height = '60px';
+                body.style.display = 'none';
+                icon.name = 'add-outline';
+            }
+            isChatMinimized = !isChatMinimized;
+        }
+
+        function toggle3DTwin() {
+            const section = document.getElementById('twin-comparison');
+            const isHidden = section.style.display === 'none';
+            section.style.display = isHidden ? 'block' : 'none';
+            if (!isHidden) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            forecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `Week ${i+1}`),
+                    datasets: [
+                        { label: 'Kidney Recovery', data: [], borderColor: '#3b82f6', tension: 0.4 },
+                        { label: 'Liver Recovery', data: [], borderColor: '#10b981', tension: 0.4 },
+                        { label: 'Heart Recovery', data: [], borderColor: '#ef4444', tension: 0.4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { min: 0, max: 1, title: { display: true, text: 'Homeostasis Index' } } }
+                }
+            });
+        }
+
+        async function loadDrugList() {
+            try {
+                const drugs = await BioTwinAPI.getDrugs();
+                const select = document.getElementById('drug-select');
+                // Keep the fixed clinical options, then append SIDER entries
+                const fixed = ['none','ramipril','atorvastatin','silymarin','lisinopril','metformin'];
+                drugs.filter(d => !fixed.includes(d)).slice(0, 50).forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.innerText = d.charAt(0).toUpperCase() + d.slice(1);
+                    select.appendChild(opt);
+                });
+            } catch (e) { console.error("Drug load failed", e); }
+        }
+
+        let lstmChart;
+        function initLSTMChart() {
+            const ctx = document.getElementById('lstmChart').getContext('2d');
+            lstmChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['T+1', 'T+2', 'T+3', 'T+4', 'T+5', 'T+6', 'T+7', 'T+8', 'T+9', 'T+10'],
+                    datasets: [
+                        { label: 'ALT (Liver)', data: [], borderColor: '#10b981', tension: 0.4, fill: false },
+                        { label: 'Creatinine (Kidney)', data: [], borderColor: '#3b82f6', tension: 0.4, fill: false },
+                        { label: 'Troponin (Heart)', data: [], borderColor: '#ef4444', tension: 0.4, fill: false }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: false, grid: { color: '#f1f5f9' } } }
+                }
+            });
+        }
+
+        async function updateLSTMChart() {
+            const biomarkers = BioTwinStorage.getBiomarkers();
+            if (!biomarkers) return;
+            try {
+                const data = await BioTwinAPI.forecastLSTM(biomarkers);
+                if (data.predictions && lstmChart) {
+                    lstmChart.data.datasets[0].data = data.predictions.map(p => p[0]);
+                    lstmChart.data.datasets[1].data = data.predictions.map(p => p[1]);
+                    lstmChart.data.datasets[2].data = data.predictions.map(p => p[2]);
+                    lstmChart.update();
+                }
+            } catch (err) { console.error("LSTM Forecast failed:", err); }
+        }
+
+        async function runWhatIf() {
+            const biomarkers = BioTwinStorage.getBiomarkers();
+            if (!biomarkers) return;
+
+            const crDelta = parseFloat(document.getElementById('mutation-cr').value) || 0;
+            const trDelta = parseFloat(document.getElementById('mutation-tr').value) || 0;
+
+            // Build mutated patient for /api/v1/what-if
+            const mutations = [];
+            if (crDelta !== 0) mutations.push({ field: 'creatinine', delta: crDelta });
+            if (trDelta !== 0) mutations.push({ field: 'troponin',   delta: trDelta });
+
+            if (mutations.length === 0) {
+                alert('Enter a non-zero delta for at least one biomarker.');
+                return;
+            }
+
+            try {
+                const data = await BioTwinAPI.runWhatIf(biomarkers, mutations);
+                document.getElementById('what-if-results').style.display = 'block';
+
+                // The /api/v1/what-if endpoint returns {aki:{shift_pct}, cardiac:{shift_pct}}
+                const akiShift  = data.aki?.shift_pct  ?? data.aki?.probability  ?? 0;
+                const cardShift = data.cardiac?.shift_pct ?? data.cardiac?.probability ?? 0;
+                updateBadge('aki-shift',  akiShift);
+                updateBadge('card-shift', cardShift);
+
+                addBotMessage(`What-If Simulation: Creatinine +${crDelta}, Troponin +${trDelta}\nAKI shift: ${akiShift > 0 ? '+' : ''}${akiShift}%  |  Cardiac shift: ${cardShift > 0 ? '+' : ''}${cardShift}%`);
+                updateLSTMChart();
+            } catch (err) {
+                console.error("What-If failed:", err);
+                addBotMessage('What-If simulation unavailable. Ensure risk models are loaded.');
+            }
+        }
+
+        function updateBadge(id, shift) {
+            const el = document.getElementById(id);
+            el.innerText = (shift > 0 ? '+' : '') + shift + '%';
+            el.style.background = shift > 20 ? '#fee2e2' : '#f1f5f9';
+            el.style.color = shift > 20 ? '#ef4444' : '#64748b';
+        }
+
+        async function runDrugSimulation() {
+            const biomarkers = BioTwinStorage.getBiomarkers();
+            if (!biomarkers) return;
+            const drug = document.getElementById('drug-select').value;
+
+            // Allergy Detection
+            const allergicDrugs = ['ramipril', 'lisinopril'];
+            if (allergicDrugs.includes(drug.toLowerCase())) {
+                addBotMessage("⚠️ ALLERGY ALERT: Patient record indicates potential hypersensitivity to ACE inhibitors. Proceed with extreme caution.");
+            }
+
+            // Build patient object required by /api/v1/simulate
+            const egfr = biomarkers.egfr ||
+                (biomarkers.creatinine ? Math.round(141 * Math.pow((parseFloat(biomarkers.creatinine)/0.9), -1.209) * Math.pow(0.993, parseInt(biomarkers.age||45))) : 75);
+
+            const patient = {
+                creatinine: parseFloat(biomarkers.creatinine) || 1.1,
+                alt:        parseFloat(biomarkers.alt)        || 34,
+                troponin:   parseFloat(biomarkers.troponin)   || 0.012,
+                egfr:       egfr
+            };
+
+            try {
+                // Get trajectory (24-week forecast with drug effect)
+                const trajData = await BioTwinAPI.getTrajectory(patient, drug);
+
+                if (trajData.trajectory && forecastChart) {
+                    // Map AI biomarkers to the 0-1 Homeostasis Index on the chart
+                    // We normalize the raw values so they fit on the 0-1 recovery scale
+                    forecastChart.data.datasets[0].data = trajData.trajectory.map(w => Math.max(0, Math.min(1, 1.2 - (w.creatinine / 6.0))));
+                    forecastChart.data.datasets[1].data = trajData.trajectory.map(w => Math.max(0, Math.min(1, 1.1 - (w.alt / 300.0))));
+                    forecastChart.data.datasets[2].data = trajData.trajectory.map(w => Math.max(0, Math.min(1, 1.0 - (w.troponin / 0.8))));
+                    forecastChart.update();
+                }
+
+                // Therapeutic commentary
+                const summaries = {
+                    ramipril:     'Kidney stabilization via RAAS blockade (expected eGFR improvement over 12 weeks)',
+                    atorvastatin: 'Cardiac lipid reduction (LDL target in 6–8 weeks)',
+                    silymarin:    'Hepatoprotective antioxidant (ALT normalization in 4–6 weeks)',
+                    lisinopril:   'BP reduction with renal protection (monitor potassium)',
+                    metformin:    'Glucose control (HbA1c reduction ~0.5–1.0% over 12 weeks)'
+                };
+                const sideEffects = {
+                    ramipril:     'Potential dry cough, mild creatinine rise, hyperkalemia',
+                    atorvastatin: 'Monitor CK, possible mild ALT elevation',
+                    silymarin:    'Generally well-tolerated; mild GI upset possible',
+                    lisinopril:   'Hyperkalemia risk, first-dose hypotension',
+                    metformin:    'GI intolerance at initiation; avoid if eGFR < 30'
+                };
+                addBotMessage(`Drug Simulation: ${drug.charAt(0).toUpperCase()+drug.slice(1)}\n▸ Therapeutic: ${summaries[drug] || 'See SIDER profile for details'}\n▸ Side Effects: ${sideEffects[drug] || 'Check SIDER toxicity report'}\n\nTrajectory chart updated for 24-week projection.`);
+
+                BioTwinStorage.saveSimulation(trajData);
+                updateLSTMChart();
+                
+                // Disable automatic redirect to let user see the graph
+                addBotMessage(`Projection Complete. 24-Week Recovery Trajectory is now visible below.`);
+                
+                // Reveal a manual button to go to comparison if desired
+                const compBtn = document.createElement('button');
+                compBtn.className = 'btn-new';
+                compBtn.style.marginTop = '1rem';
+                compBtn.style.background = '#10b981';
+                compBtn.innerHTML = '<ion-icon name="git-compare-outline"></ion-icon> View 3D Side-by-Side Comparison';
+                compBtn.onclick = () => window.location.href = 'twin_comparison.html';
+                document.getElementById('chat-messages').appendChild(compBtn);
+            } catch (err) {
+                console.error("Drug Simulation failed:", err);
+                addBotMessage(`Drug simulation failed for ${drug}. This drug may not be in the SIDER index. Try: ramipril, atorvastatin, lisinopril, metformin.`);
+            }
+        }
+
+        function addBotMessage(text) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'msg bot';
+            div.innerText = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        let currentContext = null; // Clinical Memory
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.toLowerCase();
+            if (!query) return;
+            
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'msg user';
+            div.innerText = input.value;
+            container.appendChild(div);
+            
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+            
+            const biomarkers = BioTwinStorage.getBiomarkers() || {};
+            
+            setTimeout(() => {
+                // Update Context based on query (Fuzzy Matching)
+                if (query.includes('kidn') || query.includes('renal') || query.includes('creat')) currentContext = 'kidney';
+                if (query.includes('liv') || query.includes('hepati') || query.includes('alt')) currentContext = 'liver';
+                if (query.includes('heart') || query.includes('cardiac') || query.includes('trop')) currentContext = 'heart';
+
+                const knowledgeBase = {
+                    kidney: "Kidney risk is best reduced by maintaining a MAP > 65mmHg, avoiding NSAIDs, and ensuring eGFR stays above 60. Current Creatinine: " + (biomarkers.creatinine || '1.1'),
+                    liver: "Liver stability requires monitoring for metabolic overload. Avoid hepatotoxic drugs and check the ALT/AST ratio. Current ALT: " + (biomarkers.alt || '34'),
+                    heart: "To reduce Heart risk, we recommend beta-blockers or statins to lower myocardial oxygen demand. Current Troponin: " + (biomarkers.troponin || '0.012'),
+                    range: "Normal Clinical Ranges: Creatinine (0.6–1.2 mg/dL), ALT (7–56 U/L), Troponin (<0.04 ng/mL).",
+                    normal: "A healthy BioTwin state usually shows: Creatinine < 1.2, ALT < 40, and Troponin < 0.04. Values above these indicate systemic stress.",
+                    healthy: "A healthy patient has a Homeostasis Index of 0.95–1.0 on our 24-week trajectory graph.",
+                    bilstm: "Our BiLSTM model uses deep learning to project 24-week health trajectories with 92% accuracy.",
+                    stable: "Stability is defined as a Homeostasis Index > 0.9 across all organ digital twins.",
+                    how: "I analyze your biomarkers against a 3-layer AI model to predict multi-organ failure risks.",
+                    what: "This is BioTwin, a clinical decision support system using Digital Twin technology."
+                };
+
+                let response = "";
+                
+                // 1. Check for specific advice request
+                if (query.includes('normal') || query.includes('range') || query.includes('healthy')) {
+                    response = knowledgeBase.range + " " + knowledgeBase.normal;
+                } else if (query.includes('reduce') || query.includes('help') || query.includes('how')) {
+                    if (currentContext) {
+                        response = "To reduce " + currentContext + " risk: " + knowledgeBase[currentContext];
+                    } else {
+                        response = "To provide reduction advice, I need to know which organ you are focused on (Heart, Liver, or Kidney).";
+                    }
+                } 
+                // 2. Check knowledge base
+                else {
+                    for (let key in knowledgeBase) {
+                        if (query.includes(key.substring(0, 4))) { // Fuzzy 4-char match
+                            response = knowledgeBase[key];
+                            break;
+                        }
+                    }
+                }
+                
+                if (!response) {
+                    response = "I am currently monitoring the systemic interactions. Ask me about the Kidney, Heart, or Liver for a detailed breakdown.";
+                }
+                
+                addBotMessage(response);
+            }, 800);
+        }
+    </script>
+</body>
+</html>

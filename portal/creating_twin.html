@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Creating Digital Twin</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .twin-core-container {
+            position: relative;
+            width: 500px;
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0;
+        }
+
+        .twin-image {
+            width: 380px;
+            height: auto;
+            z-index: 2;
+            filter: brightness(1.1) contrast(1.1) drop-shadow(0 0 30px rgba(56, 189, 248, 0.6));
+            animation: float 6s infinite ease-in-out, subtle-rotate 30s linear infinite;
+            mask-image: radial-gradient(circle, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 80%);
+            -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,1) 40%, rgba(0,0,0,0) 80%);
+            mix-blend-mode: screen;
+        }
+
+        .hologram-circle {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border: 2px solid rgba(56, 189, 248, 0.2);
+            border-radius: 50%;
+            z-index: 1;
+            box-shadow: inset 0 0 50px rgba(56, 189, 248, 0.1);
+        }
+
+        .hologram-circle::before {
+            content: '';
+            position: absolute;
+            top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border: 2px dashed rgba(56, 189, 248, 0.4);
+            border-radius: 50%;
+            animation: rotate 20s linear infinite;
+        }
+
+        .scan-line {
+            position: absolute;
+            width: 400px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+            z-index: 3;
+            box-shadow: 0 0 15px #38bdf8;
+            top: 10%;
+            animation: scan 3s infinite linear;
+        }
+
+        .digital-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes scan {
+            0% { top: 10%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 90%; opacity: 0; }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes subtle-rotate {
+            0% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+            100% { transform: translateY(0) rotate(-2deg); }
+        }
+
+        /* rest of the styles... */
+        .loading-header { text-align: center; color: white; z-index: 10; margin-top: 1rem; }
+        .loading-header h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+        .loading-header p { color: #94a3b8; font-size: 1rem; max-width: 500px; margin: 0 auto; }
+        .process-timeline { display: flex; gap: 2rem; margin-top: 3rem; background: rgba(15, 23, 42, 0.6); padding: 1.2rem 2.5rem; border-radius: 100px; border: 1px solid rgba(255,255,255,0.05); backdrop-filter: blur(10px); }
+        .timeline-step { display: flex; align-items: center; gap: 10px; opacity: 0.25; }
+        .timeline-step.active { opacity: 1; }
+        .timeline-step.completed { opacity: 0.8; }
+        .step-bubble { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; color: #38bdf8; font-weight: 700; font-size: 0.8rem; }
+        .timeline-step.active .step-bubble { background: #38bdf8; color: #020617; box-shadow: 0 0 25px rgba(56, 189, 248, 0.5); }
+        .timeline-step.completed .step-bubble { background: #10b981; border-color: #10b981; color: white; }
+        .step-text { font-size: 0.75rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+        .insight-toast { position: fixed; bottom: 30px; background: rgba(15, 23, 42, 0.9); padding: 1rem 2rem; border-radius: 100px; border: 1px solid rgba(56, 189, 248, 0.2); color: #e2e8f0; display: flex; align-items: center; gap: 12px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="digital-grid"></div>
+
+    <div class="twin-core-container">
+        <div class="hologram-circle"></div>
+        <div class="scan-line"></div>
+        <img src="images/biotwin_hologram_body.png" class="twin-image" alt="Anatomical Twin">
+    </div>
+
+    <div class="loading-header">
+        <h2 id="main-status">Creating your digital twin...</h2>
+        <p id="sub-status">Building a virtual physiological model based on extracted data.</p>
+    </div>
+
+    <div class="process-timeline">
+        <div class="timeline-step" id="step-1">
+            <div class="step-bubble">
+                <ion-icon name="checkmark-outline" id="check-1" style="display: none;"></ion-icon>
+                <span id="num-1">1</span>
+            </div>
+            <div class="step-text">Data Processing</div>
+        </div>
+        <div class="timeline-step" id="step-2">
+            <div class="step-bubble">
+                <ion-icon name="checkmark-outline" id="check-2" style="display: none;"></ion-icon>
+                <span id="num-2">2</span>
+            </div>
+            <div class="step-text">Physiological Mapping</div>
+        </div>
+        <div class="timeline-step" id="step-3">
+            <div class="step-bubble">
+                <ion-icon name="checkmark-outline" id="check-3" style="display: none;"></ion-icon>
+                <span id="num-3">3</span>
+            </div>
+            <div class="step-text">Model Calibration</div>
+        </div>
+        <div class="timeline-step" id="step-4">
+            <div class="step-bubble">
+                <ion-icon name="checkmark-outline" id="check-4" style="display: none;"></ion-icon>
+                <span id="num-4">4</span>
+            </div>
+            <div class="step-text">Finalizing Twin</div>
+        </div>
+    </div>
+
+    <div class="insight-toast">
+        <ion-icon name="bulb-outline" style="color: #fbbf24; font-size: 1.5rem;"></ion-icon>
+        <span id="toast-text">Almost there! Preparing your personalized insights...</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const steps = [
+                document.getElementById('step-1'),
+                document.getElementById('step-2'),
+                document.getElementById('step-3'),
+                document.getElementById('step-4')
+            ];
+            const mainStatus = document.getElementById('main-status');
+            const subStatus = document.getElementById('sub-status');
+            const toastText = document.getElementById('toast-text');
+
+            const statuses = [
+                { main: "Data Processing...", sub: "Normalizing clinical biomarkers and validating ranges.", toast: "Calibrating baseline creatinine levels..." },
+                { main: "Physiological Mapping...", sub: "Connecting systemic interaction nodes and organ dependencies.", toast: "Establishing hepatic-renal interaction axis..." },
+                { main: "Model Calibration...", sub: "Applying longitudinal models to your specific health profile.", toast: "Running stochastic risk simulations..." },
+                { main: "Finalizing Twin...", sub: "Generating 3D anatomical visualization and risk overlays.", toast: "Ready to explore your digital self." }
+            ];
+
+            let current = 0;
+            const progress = () => {
+                if (current < steps.length) {
+                    // Mark previous as completed
+                    if (current > 0) {
+                        steps[current-1].classList.remove('active');
+                        steps[current-1].classList.add('completed');
+                        document.getElementById(`num-${current}`).style.display = 'none';
+                        document.getElementById(`check-${current}`).style.display = 'block';
+                    }
+                    
+                    // Mark current as active
+                    steps[current].classList.add('active');
+                    mainStatus.innerText = statuses[current].main;
+                    subStatus.innerText = statuses[current].sub;
+                    toastText.innerText = statuses[current].toast;
+                    
+                    current++;
+                    setTimeout(progress, 1800);
+                } else {
+                    // All done
+                    steps[3].classList.remove('active');
+                    steps[3].classList.add('completed');
+                    document.getElementById(`num-4`).style.display = 'none';
+                    document.getElementById(`check-4`).style.display = 'block';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'twin_view.html';
+                    }, 1200);
+                }
+            };
+
+            setTimeout(progress, 800);
+        });
+    </script>
+</body>
+</html>

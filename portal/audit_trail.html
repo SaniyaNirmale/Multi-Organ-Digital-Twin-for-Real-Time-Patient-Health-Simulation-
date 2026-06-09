@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Clinical Audit Trail</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+
+    <style>
+        .audit-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 32px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 2px solid #f1f5f9;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2.4rem;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border: 4px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px #eff6ff;
+        }
+
+        .audit-card {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .audit-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon> Dashboard
+            </a>
+            <a href="patients.html" class="nav-item">
+                <ion-icon name="people-outline"></ion-icon> Patients
+            </a>
+            <a href="upload_report.html" class="nav-item">
+                <ion-icon name="cloud-upload-outline"></ion-icon> Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon> 3D Twin View
+            </a>
+            
+            <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+            <a href="organ_heart.html"  class="nav-item"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+            <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+            <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+            <a href="predictions.html" class="nav-item">
+                <ion-icon name="pulse-outline"></ion-icon> Predictions
+            </a>
+            <a href="simulations.html" class="nav-item">
+                <ion-icon name="flask-outline"></ion-icon> Simulations
+            </a>
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item active">
+                <ion-icon name="time-outline"></ion-icon> Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item">
+                <ion-icon name="settings-outline"></ion-icon> Settings
+            </a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header" style="margin-bottom: 2rem;">
+            <div class="header-title">
+                <h2>Clinical Audit Trail</h2>
+                <p>Verifiable log of AI diagnostic reasoning and data lineage.</p>
+            </div>
+            <button onclick="downloadPDF()" class="btn-new">
+                <ion-icon name="download-outline"></ion-icon>
+                Export PDF Report
+            </button>
+        </header>
+
+        <div class="audit-container">
+            <div class="timeline" id="audit-timeline">
+                <!-- Dynamic Logs -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchAudit();
+        });
+
+        async function fetchAudit() {
+            try {
+                // Fetching for Patient 1 (ID stored in dashboard)
+                const res = await fetch(`http://127.0.0.1:8000/api/v1/audit-trail/${patientId}`);
+                const data = await res.json();
+                
+                const timeline = document.getElementById('audit-timeline');
+                timeline.innerHTML = data.logs.map(log => `
+                    <div class="timeline-item">
+                        <div class="audit-card">
+                            <div class="audit-meta">
+                                <span>${log.timestamp}</span>
+                                <span style="color: var(--primary);">${log.type}</span>
+                            </div>
+                            <h4 style="margin-bottom: 0.5rem; color: #1e293b;">${log.event}</h4>
+                            <p style="font-size: 0.9rem; color: #64748b; line-height: 1.6;">
+                                ${log.explanation}
+                            </p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                // Fallback for demo
+                document.getElementById('audit-timeline').innerHTML = `
+                    <div class="timeline-item">
+                        <div class="audit-card">
+                            <div class="audit-meta"><span>May 01, 11:30 AM</span><span style="color:var(--primary);">Twin Generation</span></div>
+                            <h4 style="margin-bottom:0.5rem;">Digital Twin Finalized</h4>
+                            <p style="font-size:0.9rem; color:#64748b;">Integrated Creatinine (1.1) and Troponin (0.012) into 3D organ simulation.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="audit-card">
+                            <div class="audit-meta"><span>May 01, 11:28 AM</span><span style="color:var(--primary);">AI Prediction</span></div>
+                            <h4 style="margin-bottom:0.5rem;">AKI Risk Assessment</h4>
+                            <p style="font-size:0.9rem; color:#64748b;">SHAP attribution confirmed Creatinine as primary stable factor.</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function downloadPDF() {
+            window.location.href = `http://127.0.0.1:8000/api/v1/audit-trail/${patientId}/pdf`;
+        }
+    </script>
+</body>
+</html>

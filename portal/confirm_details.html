@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioTwin | Confirm Patient Details</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" type="module"></script>
+    <script src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js" nomodule></script>
+
+    <style>
+        .confirmation-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 40px;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 20px 50px -15px rgba(0,0,0,0.05);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .review-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: #f8fafc;
+            border-radius: 24px;
+        }
+
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-label {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .review-value {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-top: 3rem;
+        }
+
+        .btn-back {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 1rem 2rem;
+            border-radius: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-confirm {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 3rem;
+            border-radius: 14px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-confirm:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 35px -10px rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">
+                <h1 style="font-size: 1.25rem; font-weight: 700; color: #0f172a;">BioTwin</h1>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-item">
+                <ion-icon name="grid-outline"></ion-icon> Dashboard
+            </a>
+            <a href="patients.html" class="nav-item">
+                <ion-icon name="people-outline"></ion-icon> Patients
+            </a>
+            <a href="upload_report.html" class="nav-item active">
+                <ion-icon name="cloud-upload-outline"></ion-icon> Upload Report
+            </a>
+            <a href="twin_view.html" class="nav-item">
+                <ion-icon name="man-outline"></ion-icon> 3D Twin View
+            </a>
+            
+            <div style="padding: 10px 20px; font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Organ Specific</div>
+            <a href="organ_heart.html"  class="nav-item"><ion-icon name="heart-outline"></ion-icon> Heart Twin</a>
+            <a href="organ_liver.html"  class="nav-item"><ion-icon name="flask-outline"></ion-icon> Liver Twin</a>
+            <a href="organ_kidney.html" class="nav-item"><ion-icon name="shield-outline"></ion-icon> Kidney Twin</a>
+
+            <a href="predictions.html" class="nav-item">
+                <ion-icon name="pulse-outline"></ion-icon> Predictions
+            </a>
+            <a href="simulations.html" class="nav-item">
+                <ion-icon name="flask-outline"></ion-icon> Simulations
+            </a>
+            <a href="benchmarking.html" class="nav-item">
+                <ion-icon name="people-circle-outline"></ion-icon> Cohort Benchmark
+            </a>
+            <a href="audit_trail.html" class="nav-item">
+                <ion-icon name="time-outline"></ion-icon> Audit Trail
+            </a>
+            <a href="settings.html" class="nav-item">
+                <ion-icon name="settings-outline"></ion-icon> Settings
+            </a>
+            <a href="#" onclick="logout()" class="nav-item" style="margin-top: auto;">
+                <ion-icon name="log-out-outline"></ion-icon> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="content-header" style="text-align: center; display: block; margin-bottom: 3rem;">
+            <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Final Review</h2>
+            <p style="font-size: 1.1rem; color: #64748b;">Please verify the clinical summary before initializing the Digital Twin.</p>
+        </header>
+
+        <div class="confirmation-card">
+            <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 2rem;">
+                <div style="width: 60px; height: 60px; background: var(--primary); border-radius: 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                    <ion-icon name="person-outline"></ion-icon>
+                </div>
+                <div>
+                    <h3 id="display-name" style="margin: 0; font-size: 1.5rem;">Patient Name</h3>
+                    <p id="display-id" style="margin: 0; color: #64748b; font-weight: 600;">ID: MRN-0000</p>
+                </div>
+            </div>
+
+            <div class="review-section" id="review-grid">
+                <!-- Items added by JS -->
+            </div>
+
+            <div class="confirm-actions">
+                <a href="extracted_data.html" class="btn-back">
+                    <ion-icon name="arrow-back-outline"></ion-icon>
+                    Edit Data
+                </a>
+                <button onclick="location.href='creating_twin.html'" class="btn-confirm">
+                    Initialize Digital Twin
+                    <ion-icon name="rocket-outline"></ion-icon>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const biomarkers = BioTwinStorage.getBiomarkers();
+            if (!biomarkers) {
+                window.location.href = 'upload_report.html';
+                return;
+            }
+
+            document.getElementById('display-name').innerText = biomarkers.patient_name || 'Anonymous Patient';
+            document.getElementById('display-id').innerText = `ID: ${biomarkers.patient_id || 'N/A'}`;
+
+            const grid = document.getElementById('review-grid');
+            const items = [
+                { label: 'Age', value: biomarkers.age, unit: 'Years' },
+                { label: 'Sex', value: biomarkers.sex, unit: '' },
+                { label: 'Creatinine', value: biomarkers.creatinine, unit: 'mg/dL' },
+                { label: 'ALT', value: biomarkers.alt, unit: 'U/L' },
+                { label: 'AST', value: biomarkers.ast, unit: 'U/L' },
+                { label: 'Troponin', value: biomarkers.troponin, unit: 'ng/mL' },
+                { label: 'HbA1c', value: biomarkers.hba1c, unit: '%' },
+                { label: 'Glucose', value: biomarkers.glucose, unit: 'mg/dL' }
+            ];
+
+            grid.innerHTML = items.map(i => `
+                <div class="review-item">
+                    <span class="review-label">${i.label}</span>
+                    <span class="review-value">${i.value || 'N/A'} <small style="color: #94a3b8; font-size: 0.7rem;">${i.unit}</small></span>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>

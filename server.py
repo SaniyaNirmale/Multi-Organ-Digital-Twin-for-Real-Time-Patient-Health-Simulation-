@@ -50,6 +50,7 @@ from explainability      import run_what_if_analysis
 
 from audit_trail        import log_prediction, get_audit_trail, generate_audit_pdf
 from trajectory_engine import get_trajectory_forecast, get_multi_organ_forecast
+from cohort_engine import get_cohort_benchmark
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PATHS
@@ -900,8 +901,8 @@ async def run_cohort_benchmark(data: dict):
 
 
 # ── Unified Static Portal ──────────────────────────────────────────────────
-# Serve all HTML files from the root directory
-app.mount("/portal", StaticFiles(directory=BASE_DIR, html=True), name="portal")
+# Serve all HTML files from the portal directory
+app.mount("/portal", StaticFiles(directory=os.path.join(BASE_DIR, "portal"), html=True), name="portal")
 
 if __name__ == "__main__":
     import uvicorn
